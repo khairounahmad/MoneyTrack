@@ -1,0 +1,2263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>MoneyTrack · Personal money management</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f2f6f4;
+  --surface: #fff;
+  --soft: #edf5f0;
+  --ink: #10251e;
+  --muted: #526860;
+  --border: #dce8e1;
+  --primary: #096447;
+  --primary-hover: #064b36;
+  --accent: #42d298;
+  --on: #fff;
+  --success: #087851;
+  --warning: #9a5709;
+  --danger: #bc3748;
+  --shadow: 0 10px 35px #153c2510;
+  --rail: 244px;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #101915;
+  --surface: #17241e;
+  --soft: #20362b;
+  --ink: #ecf7ef;
+  --muted: #b1c5b9;
+  --border: #31473a;
+  --primary: #83e6b8;
+  --primary-hover: #aff3d2;
+  --on: #10251e;
+  --success: #79deb0;
+  --warning: #ffbe71;
+  --danger: #ff8d9b;
+  --shadow: 0 10px 35px #0003;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 1rem/1.5 Inter,system-ui,sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+button,input,select,textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+a {
+  color: var(--primary);
+}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible,a:focus-visible {
+  outline: 3px solid #22a678;
+  outline-offset: 3px;
+}
+button, input, select, textarea {
+  touch-action: manipulation;
+}
+h1,h2,h3,p,figure {
+  margin: 0;
+}
+h1,h2,h3 {
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+h1 {
+  font-size: clamp(1.9rem,4vw,3.25rem);
+}
+h2 {
+  font-size: 1.33rem;
+}
+h3 {
+  font-size: 1.07rem;
+}
+small,.muted,.field small {
+  color: var(--muted);
+}
+small {
+  font-size: .81rem;
+}
+strong {
+  font-weight: 680;
+}
+svg {
+  display: block;
+  flex: none;
+}
+button {
+  color: inherit;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+fieldset:disabled {
+  opacity: .65;
+}
+legend {
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+input,select,textarea {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: .65rem .8rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+input[type=range],input[type=radio],input[type=checkbox] {
+  width: auto;
+  min-height: 0;
+  accent-color: var(--primary);
+}
+input[type=range] {
+  width: 100%;
+  padding: 0;
+}
+input[type=color] {
+  padding: 6px;
+}
+textarea {
+  resize: vertical;
+}
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath d='m5 9 7 7 7-7' fill='none' stroke='%23627a6b' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .7rem center;
+  padding-right: 1.85rem;
+}
+input::placeholder {
+  color: var(--muted);
+}
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  padding: .58rem .92rem;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 650;
+  font-size: .88rem;
+  text-decoration: none;
+  transition: background .18s,transform .18s;
+  white-space: normal;
+}
+.btn:hover {
+  background: var(--soft);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on);
+}
+.btn.primary:hover {
+  background: var(--primary-hover);
+}
+.btn.danger {
+  color: var(--danger);
+}
+.btn.icon {
+  width: 44px;
+  padding: 0;
+}
+.btn.text {
+  border-color: transparent;
+  background: transparent;
+  color: var(--primary);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.between {
+  justify-content: space-between;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-size: .9rem;
+  font-weight: 640;
+  min-width: 0;
+}
+.field span small {
+  font-weight: 400;
+}
+.grid2,.grid3,.grid4 {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.grid3 {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.grid4 {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  background: var(--soft);
+  color: var(--primary);
+  font-size: .81rem;
+  font-weight: 660;
+}
+.positive {
+  color: var(--success);
+}
+.negative {
+  color: var(--danger);
+}
+.warn {
+  color: var(--warning);
+}
+.money {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.eyebrow {
+  font-weight: 740;
+  font-size: .74rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.status {
+  font-size: .82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.status i {
+  background: currentColor;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.status[data-state=Connected] i {
+  background: var(--success);
+}
+.status[data-state="Connection lost"] i,.status[data-state="Synchronization failed"] i {
+  background: var(--danger);
+}
+.status[data-state=Synchronizing] i,.status[data-state=Connecting] i {
+  background: #df992b;
+  animation: pulse 1.2s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: .36;
+  }
+}
+.welcome {
+  height: auto;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1800px;
+  margin: auto;
+}
+.welcome-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 660px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 74% 49%,#145b47 0%,#0b3e30 35%,#082a22 69%,#07261f 100%);
+  color: #f7fff9;
+  padding: clamp(28px,5.1vw,86px);
+  isolation: isolate;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 1.18rem;
+  font-weight: 770;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #a3f3c9;
+  color: #103c2b;
+}
+.welcome-copy {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  max-width: 520px;
+}
+.welcome-copy h2 {
+  font-size: clamp(2.6rem,5.35vw,5.4rem);
+  line-height: 1.01;
+  letter-spacing: -.075em;
+  font-weight: 630;
+}
+.welcome-copy p {
+  color: #b7d4c6;
+  max-width: 350px;
+  margin-top: 22px;
+}
+.feature-line {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  color: #cdebdc;
+  font-size: .83rem;
+}
+.feature-line span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hero-art {
+  position: absolute;
+  inset: 10% -19% 15% -6%;
+  width: 120%;
+  height: 75%;
+  z-index: -1;
+  opacity: .78;
+}
+.welcome-side {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 85px 32px;
+  background: var(--surface);
+}
+.mode {
+  position: absolute;
+  top: 32px;
+  right: 34px;
+}
+.welcome-panel {
+  width: min(100%,420px);
+  display: grid;
+  gap: 23px;
+}
+.welcome-panel .eyebrow {
+  color: var(--primary);
+}
+.welcome-panel h1 {
+  line-height: 1.035;
+  letter-spacing: -.06em;
+  margin: 9px 0 12px;
+}
+.welcome-panel form {
+  display: grid;
+  gap: 15px;
+}
+.welcome-panel input,.welcome-panel .primary {
+  min-height: 51px;
+}
+.welcome-panel .foot {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 8px;
+}
+.notice {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: .88rem;
+  overflow-wrap: anywhere;
+}
+.notice.error {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+.notice.warning {
+  color: var(--warning);
+  border: 1px solid var(--warning);
+}
+[hidden] {
+  display: none!important;
+}
+.shell {
+  min-height: 100vh;
+}
+.rail {
+  width: var(--rail);
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 15px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 3;
+}
+.rail .brand {
+  padding: 0 7px;
+  margin-bottom: 34px;
+}
+.nav {
+  display: grid;
+  gap: 5px;
+}
+.nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 45px;
+  text-align: left;
+  padding: 9px 11px;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: .89rem;
+  font-weight: 650;
+}
+.nav button:hover,.nav button[aria-current=page] {
+  background: var(--soft);
+  color: var(--primary);
+}
+.rail-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 12px;
+}
+.profile-chip {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+.profile-chip strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--primary);
+  font-weight: 760;
+}
+.shell.collapsed {
+  --rail: 72px;
+}
+.collapsed .rail {
+  padding-inline: 12px;
+}
+.collapsed .rail span:not(.mark):not(.avatar),.collapsed .rail strong {
+  display: none;
+}
+.collapsed .rail .brand {
+  padding: 0;
+}
+.collapsed .rail .nav button {
+  justify-content: center;
+  padding: 0;
+}
+.collapsed .rail-foot .btn {
+  padding: 0;
+}
+.main {
+  margin-left: var(--rail);
+  min-width: 0;
+}
+.top {
+  min-height: 74px;
+  padding: 12px clamp(16px,3vw,36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.content {
+  max-width: 1550px;
+  margin: auto;
+  padding: 26px clamp(16px,3vw,36px) 42px;
+  display: grid;
+  gap: 21px;
+}
+.pagehead h1 {
+  font-size: clamp(1.85rem,3.8vw,2.75rem);
+}
+.pagehead p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.card {
+  min-width: 0;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.card p {
+  overflow-wrap: anywhere;
+}
+.hero {
+  background: radial-gradient(ellipse at 90% 20%,#187253,#0c4b39 48%,#083327 100%);
+  color: #f3fff7;
+  padding: 22px 25px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 215px;
+  grid-template-rows: auto 1fr auto;
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -92px;
+  top: -148px;
+  width: 465px;
+  height: 465px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse at center,transparent 0 22px,#b6ffd029 23px 24px,transparent 25px 34px);
+  transform: rotate(-17deg) scaleY(.72);
+}
+.hero .muted,.hero small {
+  color: #c3e4d3;
+}
+.balance {
+  font-size: clamp(2rem,5vw,3.6rem);
+  letter-spacing: -.065em;
+  line-height: 1.06;
+  font-weight: 680;
+}
+.hero .btn {
+  background: #ffffff15;
+  border-color: #ffffff43;
+  color: #fff;
+}
+.hero .row {
+  column-gap: 25px;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0,1.37fr) minmax(0,1fr);
+  gap: 15px;
+}
+.metric {
+  gap: 6px;
+}
+.metric .label {
+  color: var(--muted);
+  font-size: .86rem;
+}
+.metric strong {
+  font-size: clamp(1rem,2vw,1.5rem);
+  letter-spacing: -.04em;
+}
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--primary);
+  flex: none;
+}
+.bars {
+  display: grid;
+  gap: 13px;
+}
+.track {
+  height: 8px;
+  border-radius: 20px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  width: var(--width);
+  background: var(--tone);
+  border-radius: inherit;
+  animation: grow .45s ease both;
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.entry:last-child {
+  border-bottom: 0;
+}
+.entry .grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry .amount {
+  text-align: right;
+  max-width: 48%;
+  font-weight: 670;
+}
+.entry button {
+  flex: none;
+}
+.empty {
+  min-height: 90px;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 5px;
+  color: var(--muted);
+}
+.filters {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.day-group {
+  display: grid;
+  gap: 4px;
+}
+.day-group h3 {
+  padding-top: 5px;
+}
+.planner-row {
+  display: grid;
+  grid-template-columns: minmax(115px,1.1fr) minmax(85px,.8fr) minmax(55px,.48fr) minmax(85px,.72fr) minmax(120px,1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.planner-row:last-child {
+  border: 0;
+}
+.planner-row input {
+  padding-inline: 6px;
+}
+.chart {
+  width: 100%;
+  min-width: 0;
+}
+.plot {
+  height: auto;
+  max-height: 270px;
+  width: 100%;
+  overflow: hidden;
+}
+.chart .axis {
+  fill: var(--muted);
+  font: 12px system-ui;
+}
+.chart .grid {
+  stroke: var(--border);
+}
+.chart [data-mark] {
+  cursor: pointer;
+  outline: none;
+}
+.chart [data-mark]:focus,.chart [data-mark]:hover {
+  filter: brightness(1.18);
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.chart .donut [data-mark]:focus,.chart .donut [data-mark]:hover {
+  stroke: var(--segment);
+  stroke-width: 29px;
+}
+.chart-output {
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: .84rem;
+  overflow-wrap: anywhere;
+}
+.donut-layout {
+  display: grid;
+  grid-template-columns: minmax(105px,155px) minmax(0,1fr);
+  align-items: center;
+  gap: 15px;
+}
+.legend {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.legend button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  padding: 4px;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+  min-height: 32px;
+}
+.legend button:hover {
+  background: var(--soft);
+}
+.legend i,.dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7,1fr);
+  grid-template-columns: repeat(13,minmax(0,1fr));
+  gap: 4px;
+}
+.heat button {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb,#25a673 var(--level),var(--soft));
+}
+@media(max-width:640px) {
+  .analytics-grid,.settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.heat button:hover {
+  border-color: var(--ink);
+}
+.mobile-nav,.fab,.mobile-brand {
+  display: none;
+}
+dialog {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: 0 30px 90px #071c1366;
+  width: min(620px,calc(100% - 24px));
+  padding: 0;
+  max-height: calc(100dvh - 24px);
+}
+dialog::backdrop {
+  background: #081f18a8;
+  backdrop-filter: blur(3px);
+}
+.modal {
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+}
+.category-grid label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px;
+  font-size: .8rem;
+  cursor: pointer;
+  min-height: 42px;
+  overflow-wrap: anywhere;
+}
+.category-grid label:has(:checked) {
+  background: var(--soft);
+  border-color: var(--primary);
+}
+.category-grid label .dot {
+  width: 7px;
+  height: 7px;
+}
+.toasts {
+  position: fixed;
+  right: 15px;
+  bottom: 16px;
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+  max-width: min(390px,calc(100% - 30px));
+  pointer-events: none;
+}
+.toast {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.toast.error {
+  background: #9b2436;
+  color: #fff;
+}
+.skeleton {
+  height: 85px;
+  border-radius: 12px;
+  background: linear-gradient(110deg,var(--soft) 20%,var(--border) 45%,var(--soft) 70%);
+  background-size: 240% 100%;
+  animation: shimmer 1.3s infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -240% 0;
+  }
+}
+@media(max-width:1100px) {
+  .grid4 {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .filters {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .welcome-visual {
+    padding: 38px;
+  }
+}
+@media(max-width:760px) {
+  .welcome {
+    grid-template-columns: 1fr;
+    min-height: 100svh;
+  }
+  .welcome-visual {
+    min-height: 275px;
+    padding: 23px 22px 27px;
+  }
+  .welcome-copy {
+    margin-top: 33px;
+  }
+  .welcome-copy h2 {
+    font-size: clamp(2.35rem,9vw,3.5rem);
+    max-width: 500px;
+  }
+  .welcome-copy p {
+    margin-top: 10px;
+  }
+  .hero-art {
+    inset: -6% -10% auto 12%;
+    width: 105%;
+    height: 115%;
+    opacity: .45;
+  }
+  .feature-line {
+    display: none;
+  }
+  .welcome-side {
+    padding: 58px 22px 36px;
+    place-items: start center;
+  }
+  .welcome-side .mode {
+    top: 9px;
+    right: 15px;
+  }
+  .welcome-panel {
+    gap: 16px;
+  }
+  .rail,.desktop-only {
+    display: none!important;
+  }
+  .main {
+    margin: 0;
+  }
+  .top {
+    min-height: 63px;
+    padding-inline: 12px;
+  }
+  .mobile-brand {
+    display: flex;
+  }
+  .mobile-brand .mark {
+    width: 32px;
+    height: 32px;
+  }
+  .mobile-brand .wordmark {
+    display: none;
+  }
+  .content {
+    padding: 18px 12px 126px;
+    gap: 15px;
+  }
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    padding: 4px 2px max(5px,env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+  .mobile-nav button {
+    display: grid;
+    gap: 1px;
+    justify-items: center;
+    align-content: center;
+    min-height: 52px;
+    width: 100%;
+    font-size: .7rem;
+    padding: 3px 0;
+    text-align: center;
+    border-radius: 8px;
+  }
+  .fab {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 4;
+    right: 14px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    height: 53px;
+    width: 53px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--primary);
+    color: var(--on);
+    box-shadow: 0 5px 17px #07392e64;
+  }
+  .card {
+    padding: 14px;
+  }
+  .hero {
+    padding: 18px;
+    min-height: 199px;
+  }
+  .toasts {
+    bottom: calc(130px + env(safe-area-inset-bottom));
+  }
+  .grid3 {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .filters {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .planner-row {
+    grid-template-columns: minmax(0,1fr) minmax(58px,.5fr) minmax(86px,.75fr);
+  }
+  .planner-row .plan-slider {
+    grid-row: 2;
+    grid-column: 1 / 3;
+  }
+  .planner-row .plan-spent {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .planner-row .plan-percent {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .planner-row .plan-value {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .entry {
+    flex-wrap: wrap;
+  }
+  .entry .grow {
+    min-width: 95px;
+  }
+}
+@media(max-width:360px) {
+  .category-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .top .status {
+    font-size: .73rem;
+  }
+  .grid2 {
+    gap: 8px;
+  }
+  .card {
+    padding: 11px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms!important;
+    transition-duration: .01ms!important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<dialog id="dialog" aria-labelledby="modal-title"></dialog>
+<script>
+'use strict';
+const API_URL = "https://script.google.com/macros/s/AKfycbwFXha0cw9oSmStUpLiz3NoZmjosnKXX9sBrFqsSd6PuPAhT7l7t6AaOLj6gPh_Ug9GDw/exec";
+const $ = (s, root=document) => root.querySelector(s);
+const app = $('#app'), dialog = $('#dialog');
+const TABLES={Users:'user_id',Accounts:'account_id',Transactions:'transaction_id',Categories:'category_id',Budgets:'budget_id',Periods:'period_id',FixedExpenses:'expense_id',Transfers:'transfer_id'};
+const NAV=[['Dashboard','Overview','grid'],['Transactions','Activity','list'],['Budget Planner','Budget','pie'],['Analytics','Analytics','chart'],['Financial Accounts','Accounts','wallet'],['Settings','Settings','settings']];
+const ICONS={
+ logo:'<path d="M4 15.5 9 10l4 3 6-7M14.5 6H19v4.5"/><path d="M4 19h16" opacity=".55"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/>',
+ pie:'<path d="M11 3a9 9 0 1 0 10 10H11z"/><path d="M14 2v8h8a8 8 0 0 0-8-8Z"/>',
+ chart:'<path d="M3 3v18h18M7 15l4-4 4 2 5-6"/>',
+ wallet:'<path d="M19 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M21 13h-5a2 2 0 0 0 0 4h5"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m10 2-.6 2.3-2 .9-2.1-1.1-2 2 1.1 2.1-.9 2L1 11v2l2.5.7.9 2-1.1 2.1 2 2 2.1-1.1 2 .9L10 22h4l.6-2.4 2-.9 2.1 1.1 2-2-1.1-2.1.9-2L23 13v-2l-2.5-.8-.9-2 1.1-2.1-2-2-2.1 1.1-2-.9L14 2z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>',
+ moon:'<path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z"/>',
+ eye:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+ hide:'<path d="m3 3 18 18M10 6a11 11 0 0 1 2 0c6 0 10 6 10 6a16 16 0 0 1-4 4M7 7c-3 2-5 5-5 5s4 6 10 6a12 12 0 0 0 4-1"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+ transfer:'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',
+ refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5 8a8 8 0 0 1 13-2l2 4M19 16a8 8 0 0 1-13 2l-2-4"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ user:'<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+ check:'<path d="m5 12 4 4L19 6"/>',
+ alert:'<path d="M12 9v4m0 4h.01M10 4 2.5 18a2 2 0 0 0 1.8 3h15.4a2 2 0 0 0 1.8-3L14 4a2.3 2.3 0 0 0-4 0Z"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
+ edit:'<path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/>',
+ trash:'<path d="M3 6h18m-2 0-1 14H6L5 6m4 0V3h6v3m-5 4v6m4-6v6"/>',
+ house:'<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>',
+ food:'<path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 1-4 5-4 8h4m0-8v18"/>',
+ bus:'<rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 10h16M7 18v3m10-3v3M8 14h.01M16 14h.01"/>',
+ bag:'<path d="M5 7h14l2 14H3zM9 9V6a3 3 0 0 1 6 0v3"/>',
+ heart:'<path d="M20 5a5 5 0 0 0-8 2 5 5 0 0 0-8-2c-5 4 3 12 8 15 5-3 13-11 8-15Z"/>',
+ star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+ bank:'<path d="m2 8 10-5 10 5zM4 20h16M6 11v6m6-6v6m6-6v6"/>'
+};
+const icon=(name,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]||ICONS.pie}</svg>`;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(label,op,i='',cls='',extra='')=>`<button type="button" class="btn ${cls}" data-action="${op}" ${extra}>${i?icon(i):''}${esc(label)}</button>`;
+const iconBtn=(label,op,i,extra='')=>`<button type="button" class="btn icon" data-action="${op}" aria-label="${esc(label)}" title="${esc(label)}" ${extra}>${icon(i)}</button>`;
+const brand=()=>`<div class="brand"><span class="mark">${icon('logo',24)}</span><span class="wordmark">MoneyTrack</span></div>`;
+const opts=(items,value='')=>items.map(([id,name])=>`<option value="${esc(id)}" ${String(value)===String(id)?'selected':''}>${esc(name)}</option>`).join('');
+const field=(label,html)=>`<label class="field"><span>${label}</span>${html}</label>`;
+const input=(name,value='',attrs='')=>`<input name="${name}" value="${esc(value)}" ${attrs}>`;
+const select=(name,items,value='',attrs='')=>`<select name="${name}" ${attrs}>${opts(items,value)}</select>`;
+const idAttr=id=>`data-id="${esc(id)}"`;
+const localDay=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day=x=>String(x??'').slice(0,10);
+const dayTime=x=>Date.parse(day(x)+'T00:00:00Z');
+const dateOK=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(dayTime(x))&&new Date(dayTime(x)).toISOString().slice(0,10)===x;
+const shift=(x,n)=>new Date(dayTime(x)+n*86400000).toISOString().slice(0,10);
+const days=(a,b)=>dateOK(day(a))&&dateOK(day(b))?Math.round((dayTime(b)-dayTime(a))/86400000):0;
+const dateLabel=(x,short=false)=>dateOK(day(x))?new Intl.DateTimeFormat('en',{month:'short',day:'numeric',...(short?{}:{year:'numeric'}),timeZone:'UTC'}).format(dayTime(x)):'—';
+const amt=n=>Number.isSafeInteger(Number(n))?Number(n):0;
+const sum=(list,fn)=>list.reduce((n,x)=>n+fn(x),0);
+const toMinor=(raw,allowZero=false,allowNegative=false)=>{
+ const match=String(raw??'').trim().match(/^(-?)(\d+)(?:[.,](\d{1,2}))?$/);
+ if(!match) throw Error('Enter an amount with up to two decimal places.');
+ const value=(Number(match[2])*100+Number((match[3]||'').padEnd(2,'0')))*(match[1]?-1:1);
+ if(!Number.isSafeInteger(value)||Math.abs(value)>999999999999||(!allowNegative&&value<0)||(!allowZero&&value===0)) throw Error(allowZero?'Enter a valid amount.':'Enter an amount greater than zero.');
+ return value;
+};
+const asInput=n=>(amt(n)/100).toFixed(2);
+const percent=x=>Math.round(Number(x)*100)||0;
+const pct=(spent,limit)=>limit>0?Math.floor(spent*100/limit):spent>0?100:0;
+const pctLabel=n=>Number.isFinite(n)?Number(n.toFixed(2))+'%':'—';
+const clean=(raw,label,max=110,optional=false)=>{
+ const s=String(raw??'').trim();
+ if((!optional&&!s)||s.length>max) throw Error(`${label} must contain ${optional?'at most':'1 to'} ${max} characters.`);
+ if(/^[=+@\-]|^[\u0000-\u001f]/.test(s)) throw Error(`${label} starts with a character Google Sheets can treat as a formula.`);
+ return s;
+};
+const uid=()=>globalThis.crypto?.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const color=c=>/^#[\da-f]{6}$/i.test(String(c))?c:'#2d9c72';
+const type=x=>String(x??'').toLowerCase();
+const essential=c=>['essential','mandatory','necessity'].includes(type(c?.classification));
+const paid=f=>type(f.status)==='paid';
+const catIcon=c=>({necessities:'house',food:'food',transport:'bus','fast food':'food',hygiene:'heart',shopping:'bag',entertainment:'star',health:'heart'}[type(c?.name)]||'pie');
+const CATS=['Necessities','Food','Transport','Fast Food','Hygiene','Shopping','Entertainment','Health','Other'];
+const PROFILES={'Essential-focused':[40,25,12,4,5,3,3,5,3],Balanced:[30,20,10,10,5,8,7,5,5],'Lifestyle-focused':[25,18,10,15,5,10,10,4,3],Custom:null};
+const profileOptions=Object.keys(PROFILES).map(x=>[x,x]);
+const PALETTE=['#118461','#80bda1','#6478bb','#cc8551','#8a68a8','#cc7190','#8e9c52','#ba6269','#527b94'];
+const state={name:'',user:null,data:null,epoch:0,page:'Dashboard',status:'Connecting',busy:false,hide:false,collapsed:false,defaultProfile:'Balanced',planner:null,setupDraft:null,filters:{},analytics:{},readNumber:0};
+let theme;
+try{theme=localStorage.getItem('moneytrack-theme')}catch{}
+theme=theme==='dark'?'dark':'light';
+document.documentElement.dataset.theme=theme;
+const currency=()=>/^[A-Z]{3}$/.test(state.user?.currency||'')?state.user.currency:'MAD';
+const cash=(n,hide=false)=>hide?'••••••':`${new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2}).format(amt(n)/100)} ${currency()}`;
+const rows=t=>state.data?.[t]||[];
+const find=(table,id)=>rows(table).find(x=>String(x[TABLES[table]])===String(id));
+const category=id=>find('Categories',id);
+const account=id=>find('Accounts',id);
+const periods=()=>[...rows('Periods')].sort((a,b)=>day(b.start_date).localeCompare(day(a.start_date)));
+const active=()=>periods().find(p=>type(p.status)==='active');
+const fixedTxnId=id=>'fixed-'+id;
+const fixedForTxn=t=>rows('FixedExpenses').find(f=>fixedTxnId(f.expense_id)===t.transaction_id);
+const linked=f=>find('Transactions',fixedTxnId(f.expense_id));
+const unpaid=f=>!paid(f)&&!linked(f);
+const fixedOf=p=>rows('FixedExpenses').filter(f=>f.period_id===p?.period_id);
+const txOf=p=>rows('Transactions').filter(t=>t.period_id===p?.period_id);
+const amount=t=>amt(t.amount);
+const accountList=()=>rows('Accounts').map(a=>[a.account_id,a.name]);
+const catList=()=>rows('Categories').map(c=>[c.category_id,c.name]);
+const periodList=()=>periods().filter(p=>type(p.status)!=='draft').map(p=>[p.period_id,`${dateLabel(p.start_date,true)} – ${dateLabel(p.end_date)}`]);
+const budgetRows=p=>rows('Budgets').filter(b=>b.period_id===p?.period_id);
+const isExpense=t=>type(t.type)==='expense';
+const varTx=t=>isExpense(t)&&!fixedForTxn(t);
+const liveBill=f=>type(find('Periods',f.period_id)?.status)!=='draft';
+const unpaidTotal=()=>sum(rows('FixedExpenses').filter(f=>liveBill(f)&&unpaid(f)),amount);
+function acctBalance(id,through=''){
+ const a=account(id);
+ const beforeCutoff=t=>!through||day(t.date)<=through;
+ return amt(a?.opening_balance)+sum(rows('Transactions').filter(t=>t.account_id===id&&beforeCutoff(t)),t=>isExpense(t)?-amount(t):amount(t))
+ +sum(rows('Transfers').filter(beforeCutoff),t=>(t.destination_account_id===id?amount(t):0)-(t.source_account_id===id?amount(t):0));
+}
+function summary(p){
+ const tx=txOf(p);
+ const income=sum(tx.filter(t=>type(t.type)==='income'),amount), expenses=sum(tx.filter(isExpense),amount);
+ const opening=amt(p?.opening_balance), resources=opening+income;
+ const balance=sum(rows('Accounts'),a=>acctBalance(a.account_id));
+ const obligations=unpaidTotal();
+ const reserve=p?sum(rows('FixedExpenses').filter(f=>unpaid(f)&&liveBill(f)&&(f.period_id===p.period_id||p.period_id===active()?.period_id&&day(f.due_date)<=day(p.end_date))),amount):0;
+ const fixedSpent=sum(tx.filter(t=>isExpense(t)&&fixedForTxn(t)),amount);
+ const remaining=resources-expenses;
+ const daysLeft=p?Math.max(0,days(localDay(),p.end_date)+1):0;
+ const daily=daysLeft>0?Math.floor(Math.max(0,balance-obligations)/daysLeft):0;
+ return {tx,income,expenses,opening,resources,balance,obligations,reserve,fixedSpent,remaining,daysLeft,daily,flex:Math.max(0,resources-reserve-fixedSpent),short:Math.max(0,obligations-balance)};
+}
+function catSnapshot(p){
+ const b=new Map(budgetRows(p).map(x=>[x.category_id,x]));
+ const spending=new Map();
+ for(const t of txOf(p).filter(varTx)) spending.set(t.category_id,(spending.get(t.category_id)||0)+amount(t));
+ return rows('Categories').map(c=>{
+  const record=b.get(c.category_id), allocated=amt(record?.allocated_amount), spent=spending.get(c.category_id)||0;
+  return {c,record,allocated,spent,left:allocated-spent,used:pct(spent,allocated)};
+ });
+}
+function setStatus(s){
+ state.status=s;
+ for(const el of document.querySelectorAll('[data-connection]')){
+  el.dataset.state=s;
+  el.innerHTML=`<i aria-hidden="true"></i>${esc(s)}`;
+ }
+}
+const status=()=>`<span class="status" data-connection data-state="${esc(state.status)}" role="status"><i aria-hidden="true"></i>${esc(state.status)}</span>`;
+const toast=(message,error=false)=>{
+ const el=document.createElement('div');
+ el.className='toast'+(error?' error':'');el.textContent=message;$('#toasts').append(el);setTimeout(()=>el.remove(),5200);
+};
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+class ApiError extends Error{constructor(message,uncertain=false){super(message);this.uncertain=uncertain}}
+async function api(action,payload={},username=state.name){
+ const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),16000);
+ try{
+  let response;
+  try{
+   response=await fetch(API_URL,{method:'POST',redirect:'follow',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,action,...(username?{username}:{})}),signal:controller.signal});
+  }catch(e){throw new ApiError(e.name==='AbortError'?'Google Sheets did not respond in time.':'Could not reach Google Sheets. Check your connection or the Apps Script deployment.',true)}
+  if(!response.ok) throw new ApiError('Google Sheets returned HTTP '+response.status+'.',true);
+  let result;
+  try{result=await response.json()}catch{throw new ApiError('Apps Script returned an unreadable response.',true)}
+  if(!result?.success) throw new ApiError(String(result?.error||'The server rejected this request.'));
+  return result;
+ }finally{clearTimeout(timeout)}
+}
+async function read(action,payload={},username=state.name){
+ try{return await api(action,payload,username)}catch(e){if(!e.uncertain)throw e;await pause(450);return api(action,payload,username)}
+}
+async function health(show=false){
+ if(state.busy)return;
+ const epoch=state.epoch, current=++state.readNumber;
+ setStatus('Connecting');
+ try{await read('health',{},'');if(current===state.readNumber&&epoch===state.epoch){setStatus('Connected');if(show)toast('Google Sheets is reachable.')}}catch(e){if(current===state.readNumber&&epoch===state.epoch){setStatus('Connection lost');if(show)toast(e.message,true)}}
+}
+function accept(data,user=state.user){
+ if(!data||typeof data!=='object'||Array.isArray(data)||!user?.user_id) throw new ApiError('The profile response is missing its database records.');
+ const owner=String(user.user_id);
+ const next={};
+ for(const table of Object.keys(TABLES)){
+  if(!Array.isArray(data[table])) throw new ApiError('The profile response is missing the '+table+' worksheet.');
+  next[table]=data[table].filter(r=>r&&String(r.user_id)===owner&&r[TABLES[table]]);
+ }
+ state.data=next;state.user=user;
+}
+async function reload(){
+ const epoch=state.epoch;
+ const r=await read('getData');
+ if(epoch!==state.epoch) throw Error('The profile changed while this request was running.');
+ accept(r.data);
+}
+function changed(table,action,id,data){
+ return {table,action,id:id||data?.[TABLES[table]],data};
+}
+function sameValue(actual,expected){
+ if(typeof expected==='number') return actual!==''&&actual!=null&&Number(actual)===expected;
+ return String(actual??'')===String(expected)||(dateOK(expected)&&day(actual)===expected);
+}
+function reflects(op){
+ const row=find(op.table,op.id);
+ return op.action==='delete'?!row:!!row&&Object.entries(op.data).every(([k,v])=>sameValue(row[k],v));
+}
+const WRITE_FIELDS={
+ Accounts:['name','type','opening_balance'],
+ Transactions:['account_id','type','name','amount','category_id','date','notes','period_id'],
+ Categories:['name','percentage','classification','color'],
+ Budgets:['period_id','category_id','percentage','allocated_amount'],
+ Periods:['start_date','end_date','opening_balance','status'],
+ FixedExpenses:['name','category_id','amount','due_date','status','period_id'],
+ Transfers:['source_account_id','destination_account_id','amount','date']
+};
+const DATE_FIELDS=new Set(['date','start_date','end_date','due_date']);
+function updatePayload(op){
+ const row=find(op.table,op.id);
+ if(!row)throw Error('This record no longer exists. Refresh and review your changes.');
+ const combined={...row,...op.data};
+ return Object.fromEntries(WRITE_FIELDS[op.table].map(k=>[k,DATE_FIELDS.has(k)?day(combined[k]):combined[k]??'']));
+}
+function reconcileAck(op,response){
+ const current=rows(op.table), idKey=TABLES[op.table];
+ const index=current.findIndex(r=>String(r[idKey])===String(op.id));
+ if(op.action==='delete'){
+  if(index>=0)current.splice(index,1);
+  return;
+ }
+ const row=response.data;
+ if(!row||String(row[idKey])!==String(op.id)||String(row.user_id)!==String(state.user.user_id))return;
+ if(index>=0)current[index]=row;else current.push(row);
+}
+function finalExpectations(list){
+ const expected=new Map();
+ for(const op of list){
+  const key=op.table+'\u0000'+op.id, prior=expected.get(key);
+  expected.set(key,op.action==='delete'?op:{...op,data:{...prior?.data,...op.data}});
+ }
+ return [...expected.values()];
+}
+async function commit(operations){
+ if(state.busy)throw Error('Wait for the current synchronization to finish.');
+ state.busy=true;++state.readNumber;setStatus('Synchronizing');
+ let phase='load';
+ try{
+  await reload();
+  phase='validate';
+  const list=typeof operations==='function'?await operations():operations;
+  phase='write';
+  for(const op of list){
+   if(reflects(op))continue;
+   if(op.action==='add'&&find(op.table,op.id))throw Error('A record with this identifier already exists with different values. Refresh and review your data.');
+   const request={table:op.table,...(op.action==='add'?{}:{id:op.id}),...(op.action==='delete'?{}:{data:op.action==='update'?updatePayload(op):op.data})};
+   try{
+    const response=await api(op.action,request);
+    reconcileAck(op,response);
+    if(!reflects(op))await reload();
+   }catch(e){
+    try{await reload()}catch{throw new ApiError('This change could not be verified. Retry to check Google Sheets before sending it again.',true)}
+    if(!reflects(op)){
+     if(e.uncertain)throw new ApiError('Google Sheets has not confirmed this change. Use Retry to reconcile it before sending again.',true);
+     throw e;
+    }
+   }
+  }
+  if(list.length)await reload();
+  if(finalExpectations(list).some(op=>!reflects(op)))throw Error('Google Sheets did not return all confirmed changes. Refresh and review the records.');
+  setStatus('Connected');
+ }catch(e){setStatus(phase==='validate'?'Connected':'Synchronization failed');throw e}
+ finally{state.busy=false}
+}
+async function syncRefresh(){
+ if(state.busy)return;
+ state.busy=true;++state.readNumber;setStatus('Synchronizing');
+ try{await reload();setStatus('Connected');toast('Profile refreshed from Google Sheets.');render()}catch(e){setStatus('Connection lost');toast(e.message,true)}
+ finally{state.busy=false}
+}
+function welcome(){
+ return `<main class="welcome"><section class="welcome-visual">${brand()}
+ <svg class="hero-art" viewBox="0 0 760 530" fill="none" aria-hidden="true">
+ <defs><linearGradient id="wave" x1="64" y1="479" x2="690" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#1c6a51" stop-opacity=".1"/><stop offset=".58" stop-color="#83e4b4" stop-opacity=".75"/><stop offset="1" stop-color="#c6ffe0" stop-opacity=".12"/></linearGradient><linearGradient id="cut" x2="0" y2="1"><stop stop-color="#7dedbb" stop-opacity=".24"/><stop offset="1" stop-color="#0d3a2b" stop-opacity="0"/></linearGradient><pattern id="paper" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M0 0H38V38" stroke="#97ddbc" opacity=".14"/></pattern></defs>
+ <rect x="60" y="40" width="690" height="400" fill="url(#paper)"/>
+ <path d="M22 428C121 432 131 335 224 357S361 313 407 233 510 266 558 188 673 109 755 92V500H22Z" fill="url(#cut)"/>
+ ${Array.from({length:11},(_,i)=>`<path d="M12 ${438-i*10}C103 ${458-i*12} 136 ${353-i*11} 225 ${374-i*9}S360 ${324-i*11} 406 ${249-i*8} 509 ${282-i*12} 556 ${202-i*10} 681 ${117-i*8} 759 ${104-i*9}" stroke="url(#wave)" stroke-width="${i===4?2:1}"/>`).join('')}
+ <circle cx="557" cy="160" r="8" fill="#9ef3c6" opacity=".75"/><circle cx="557" cy="160" r="17" stroke="#b6f2d2" opacity=".3"/><path d="M557 178v172" stroke="#b6f2d2" opacity=".35" stroke-dasharray="4 5"/>
+ </svg><div class="welcome-copy"><h2>Know where your money goes.</h2><p>Track what comes in, see what goes out, and plan what you can spend before your next payday.</p><div class="feature-line"><span>${icon('wallet',17)} Account balances</span><span>${icon('pie',17)} Flexible budgets</span><span>${icon('chart',17)} Spending insights</span></div></div></section>
+ <section class="welcome-side"><div class="mode">${themeButton()}</div><div class="welcome-panel"><div><div class="eyebrow">Personal money management</div><h1>Who is using MoneyTrack?</h1><p class="muted">Enter a username to open or create your profile.</p></div>
+ <form id="welcome-form">${field('Username',input('username','','required maxlength="64" autocomplete="off" placeholder="e.g. example_user" autocapitalize="none" spellcheck="false"'))}
+ <div id="welcome-error" class="notice error" role="alert" hidden></div><button class="btn primary" type="submit">Continue</button><div id="welcome-loading" class="skeleton" aria-label="Loading profile" hidden></div></form>
+ <div class="foot"><div class="row between"><span class="muted">Google Sheets</span>${status()}</div><small>A username identifies your profile. Anyone with the API URL and username can access or change its records. Use test or non-sensitive data.</small></div></div></section></main>`;
+}
+function themeButton(){return iconBtn(theme==='dark'?'Use light mode':'Use dark mode','theme',theme==='dark'?'sun':'moon')}
+function nav(mobile=false){
+ return `<nav class="nav ${mobile?'mobile-nav':''}" aria-label="${mobile?'Mobile navigation':'Main navigation'}">${NAV.map(([name,short,i])=>`<button type="button" data-action="page" data-page="${name}" title="${name}" ${state.page===name?'aria-current="page"':''}>${icon(i,19)}<span>${mobile?short:name}</span></button>`).join('')}</nav>`;
+}
+function shell(){
+ const p=active(), name=state.name;
+ return `<div class="shell ${state.collapsed?'collapsed':''}"><aside class="rail">${brand()}${nav()}<div class="rail-foot"><div class="row profile-chip"><span class="avatar">${esc(name.slice(0,1).toUpperCase())}</span><strong>${esc(name)}</strong></div>${btn('Switch user','switch','user','', 'title="Switch user"').replace('Switch user</button>','<span>Switch user</span></button>')}</div></aside>
+ <div class="main"><header class="top"><div class="row"><span class="mobile-brand">${brand()}</span><div class="desktop-only">${iconBtn(state.collapsed?'Expand sidebar':'Collapse sidebar','collapse','menu')}</div>${p?`<span class="badge desktop-only">${icon('calendar',15)} ${dateLabel(p.start_date,true)} – ${dateLabel(p.end_date,true)}</span>`:''}</div><div class="row">${status()}${iconBtn('Refresh database','refresh','refresh')}${themeButton()}</div></header><main class="content" id="content"></main></div>
+ ${nav(true)}${p?`<button type="button" class="fab" data-action="expense" aria-label="Add expense" title="Add expense">${icon('plus',27)}</button>`:''}</div>`;
+}
+const header=(title,desc='',actions='')=>`<div class="row between pagehead"><div><h1>${esc(title)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</div>${actions?`<div class="row">${actions}</div>`:''}</div>`;
+const empty=(title,detail='')=>`<div class="empty"><strong>${esc(title)}</strong>${detail?`<span>${esc(detail)}</span>`:''}</div>`;
+const moneySpan=(n,hide=state.hide)=>`<span class="money">${cash(n,hide)}</span>`;
+function render(){
+ if(!state.user){if(!$('#welcome-form'))app.innerHTML=welcome();return}
+ const view=({
+  Dashboard:dashboard,Transactions:transactions,'Budget Planner':plannerView,Analytics:analyticsView,'Financial Accounts':accountsView,Settings:settingsView
+ })[state.page];
+ app.innerHTML=shell();
+ $('#content').innerHTML=view();
+}
+function navigate(page,focus=true){
+ if(!NAV.some(x=>x[0]===page))return;
+ state.page=page;render();
+ if(focus){window.scrollTo(0,0);const h=$('#content h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+}
+function profileWeights(name){
+ const preset=PROFILES[name];
+ return rows('Categories').map(c=>{
+  const i=CATS.findIndex(n=>type(n)===type(c.name));
+  return preset&&i>=0?preset[i]*100:preset?0:Math.max(0,Math.min(10000,percent(c.percentage)));
+ });
+}
+function apportion(total,weights,denominator=sum(weights,x=>x)){
+ if(!total||!denominator)return weights.map(()=>0);
+ const base=BigInt(total), divisor=BigInt(denominator);
+ const parts=weights.map((weight,index)=>{
+  const factor=base*BigInt(weight);
+  return {index,value:Number(factor/divisor),remainder:factor%divisor};
+ });
+ const target=Number(base*BigInt(sum(weights,x=>x))/divisor);
+ let extra=target-sum(parts,x=>x.value);
+ for(const part of [...parts].sort((a,b)=>a.remainder===b.remainder?a.index-b.index:a.remainder>b.remainder?-1:1)){
+  if(extra<=0)break;
+  part.value++;extra--;
+ }
+ return parts.map(p=>p.value);
+}
+function normalize(weights){
+ if(!weights.length)return [];
+ return apportion(10000,sum(weights,x=>x)?weights:weights.map(()=>1));
+}
+const suggestedWeights=profile=>normalize(profileWeights(profile));
+const planCap=p=>summary(p).flex;
+const planKey=(p,c)=>'budget-'+p.period_id+'-'+c.category_id;
+function budgetOps(p,categories,weights,allocations){
+ return categories.map((c,i)=>{
+  const previous=budgetRows(p).find(b=>b.category_id===c.category_id);
+  const budgetId=previous?.budget_id||planKey(p,c);
+  const values={percentage:weights[i]/100,allocated_amount:allocations[i]};
+  return previous?changed('Budgets','update',budgetId,values):changed('Budgets','add',budgetId,{budget_id:budgetId,period_id:p.period_id,category_id:c.category_id,...values});
+ });
+}
+function categoryBars(p){
+ const cats=catSnapshot(p);
+ if(!p||!cats.length)return empty('No category budget yet','Set up a period and approve your allocations.');
+ return `<div class="bars">${cats.map(({c,record,allocated,spent,left,used})=>`<div class="stack" style="gap:5px"><div class="row between"><div class="row">${icon(catIcon(c),16)}<strong>${esc(c.name)}</strong><small>${pctLabel(Number(record?.percentage||0))} allocated</small></div><span class="${left<0?'negative':'muted'}">${used}% used</span></div><div class="track" role="progressbar" aria-label="${esc(c.name)} budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,used)}" aria-valuetext="${used}% used"><i style="--width:${Math.min(100,used)}%;--tone:${used>=100?'var(--danger)':used>=70?'var(--warning)':'var(--success)'}"></i></div><div class="row between"><small>${moneySpan(spent)} spent of ${moneySpan(allocated)}</small><small class="${left<0?'negative':''}">${moneySpan(left)} remaining</small></div></div>`).join('')}</div>`;
+}
+function txRow(t,detail=false){
+ const c=category(t.category_id), exp=isExpense(t), fixed=fixedForTxn(t);
+ return `<div class="entry"><span class="glyph">${icon(exp?catIcon(c):'plus',17)}</span><div class="grow"><strong>${esc(t.name)}</strong><div><small>${esc(exp?(c?.name||'Uncategorized'):'Income')} · ${esc(account(t.account_id)?.name||'Unknown account')}${fixed?' · Fixed payment':''}${detail?'':' · '+dateLabel(t.date,true)}</small></div>${detail&&t.notes?`<small>${esc(t.notes)}</small>`:''}</div><span class="amount money ${exp?'':'positive'}">${state.hide?cash(0,true):(exp?'−':'+')+cash(amount(t))}</span>${detail?iconBtn('Transaction details','tx-details','list',idAttr(t.transaction_id)):''}</div>`;
+}
+function fixedRows(list){
+ if(!list.length)return empty('No fixed expenses','Add upcoming bills to reserve money before allocating flexible spending.');
+ return [...list].sort((a,b)=>day(a.due_date).localeCompare(day(b.due_date))).map(f=>{
+  const done=!unpaid(f), overdue=!done&&day(f.due_date)<localDay();
+  return `<div class="entry"><span class="glyph">${icon(done?'check':'calendar',17)}</span><div class="grow"><strong>${esc(f.name)}</strong><div><small class="${overdue?'negative':''}">${done?'Paid':overdue?'Overdue':'Upcoming'} · ${dateLabel(f.due_date)} · ${esc(category(f.category_id)?.name||'Uncategorized')}</small></div></div><span class="amount">${moneySpan(amount(f))}</span>${btn('Details','fixed-details','', '',idAttr(f.expense_id))}</div>`;
+ }).join('');
+}
+function forecast(p){
+ if(!p)return null;
+ const s=summary(p), start=day(p.start_date), end=day(p.end_date), elapsed=days(start,localDay())+1, future=Math.max(0,s.daysLeft-1);
+ const tx=txOf(p).filter(t=>varTx(t)&&day(t.date)>=start&&day(t.date)<=localDay());
+ if(!dateOK(start)||!dateOK(end)||elapsed<5||!future||new Set(tx.map(t=>day(t.date))).size<3)return null;
+ const rate=sum(tx,amount)/elapsed;
+ if(rate<=0)return null;
+ const projected=Math.round(rate*future), outstanding=s.obligations, runway=Math.max(0,s.balance-outstanding);
+ const exhaustion=Math.floor(runway/rate)+1;
+ const likely=catSnapshot(p).filter(x=>x.allocated>0&&x.spent+Math.round(sum(tx.filter(t=>t.category_id===x.c.category_id),amount)/elapsed*future)>x.allocated).map(x=>x.c.name);
+ return {expense:s.expenses+projected+s.reserve,left:s.balance-outstanding-projected,likely,exhaust:exhaustion<=future?shift(localDay(),exhaustion):''};
+}
+function redistribution(p){
+ const cats=catSnapshot(p);
+ const receiver=cats.filter(x=>x.allocated>0&&x.used>=85||x.left<0).sort((a,b)=>b.used-a.used||a.left-b.left)[0];
+ if(!receiver)return null;
+ const donor=cats.filter(x=>x.c.category_id!==receiver.c.category_id&&x.left>0&&!essential(x.c)&&x.used<70).sort((a,b)=>b.left-a.left)[0];
+ if(!donor)return null;
+ const n=Math.min(Math.floor(donor.left/2),Math.max(-receiver.left,Math.ceil(receiver.allocated*.15),1));
+ return n>0?{receiver,donor,n}:null;
+}
+function insights(p){
+ if(!p)return empty('Insights appear after setup','Start a budget period to see recommendations from your records.');
+ const s=summary(p), f=forecast(p), items=[];
+ if(s.short)items.push(['alert','negative',`Your balance falls ${cash(s.short,state.hide)} short of unpaid obligations.`]);
+ else if(s.obligations)items.push(['calendar','warn',`You have ${cash(s.obligations,state.hide)} in unpaid fixed obligations.`]);
+ if(s.daysLeft)items.push(['wallet','',`Your daily spending allowance is ${cash(s.daily,state.hide)} across ${s.daysLeft} day${s.daysLeft===1?'':'s'}, including today.`]);
+ const cat=catSnapshot(p).filter(x=>x.spent>0).sort((a,b)=>b.used-a.used)[0];
+ if(cat)items.push(['pie',cat.left<0?'negative':'',cat.left<0?`${cat.c.name} is ${cash(-cat.left,state.hide)} over budget.`:`You have used ${cat.used}% of your ${cat.c.name} budget, with ${cash(cat.left,state.hide)} left.`]);
+ const previous=periods().find(q=>type(q.status)==='completed'&&day(q.end_date)<day(p.start_date));
+ if(previous){
+  const past=catSnapshot(previous);
+  const higher=catSnapshot(p).map((x,i)=>({...x,before:past[i]?.spent||0})).filter(x=>x.before>0&&x.spent>x.before*1.15).sort((a,b)=>(b.spent-b.before)-(a.spent-a.before))[0];
+  if(higher)items.push(['chart','',`${higher.c.name} spending has already exceeded the previous period by ${cash(higher.spent-higher.before,state.hide)}.`]);
+ }
+ const r=redistribution(p);
+ return `${items.map(([i,cls,text])=>`<div class="entry"><span class="glyph ${cls}">${icon(i,17)}</span><div class="grow ${cls}">${esc(text)}</div></div>`).join('')||empty('No insights for this period')}
+ ${r?`<div class="notice stack" style="gap:8px"><p>Move ${moneySpan(r.n)} of unused ${esc(r.donor.c.name)} allocation to ${esc(r.receiver.c.name)}. Fixed bills are reserved separately.</p><div>${btn('Review redistribution','redistribute','transfer')}</div></div>`:''}
+ ${f?`<div class="notice stack" style="gap:5px"><strong>End-of-period estimates</strong><div>Expenses ${moneySpan(f.expense)} · Account balance ${moneySpan(f.left)}</div>${f.likely.length?`<div>Likely to exceed budget · ${esc(f.likely.join(', '))}</div>`:''}${f.exhaust?`<div class="negative">Available spending money could run out on ${dateLabel(f.exhaust)}.</div>`:''}</div>`:''}`;
+}
+function metric(label,n,i,money=true,cls=''){
+ return `<article class="card metric"><span class="glyph">${icon(i,18)}</span><span class="label">${esc(label)}</span><strong class="money ${cls}">${money?cash(n,state.hide):esc(n)}</strong></article>`;
+}
+function dashboard(){
+ const p=active(), s=summary(p), recent=[...rows('Transactions')].sort((a,b)=>day(b.date).localeCompare(day(a.date))||String(b.transaction_id).localeCompare(String(a.transaction_id))).slice(0,5);
+ const expired=p&&day(p.end_date)<localDay();
+ return `${header('Dashboard','Your balances, budgets, and upcoming expenses.',p?btn('Add expense','expense','plus','primary'):btn('Set up a period','setup','plus','primary'))}
+ ${!p?`<div class="notice">${periods().some(q=>type(q.status)==='completed')?'Start your next period to plan your available money.':'Set up your accounts and a budget period to get a spending plan.'}</div>`:''}
+ ${expired?`<div class="notice warning row between"><span>Your budget period ended on ${dateLabel(p.end_date)}. Unspent budget ${moneySpan(s.remaining)}.</span>${btn('Review and start next period','setup','calendar')}</div>`:''}
+ <div class="split"><section class="card hero"><div class="row between"><strong>Current available balance</strong>${iconBtn(state.hide?'Show amounts':'Hide amounts','hide',state.hide?'hide':'eye')}</div><div class="balance money">${cash(s.balance,state.hide)}</div><div class="row"><div><small>Period opening balance</small><div>${moneySpan(s.opening)}</div></div><div><small>Remaining period money</small><div>${moneySpan(s.remaining)}</div></div></div></section>
+ <div class="grid2">${metric('Period income',s.income,'plus',true,'positive')}${metric('Period expenses',s.expenses,'minus')}${metric('Daily allowance',s.daily,'wallet')}${metric('Days in period left',p?s.daysLeft:'—','calendar',false)}</div></div>
+ <section class="card"><div class="row between"><h2>Quick actions</h2><small>${p?`${pct(s.expenses,s.resources)}% of period resources spent · ${cash(s.obligations,state.hide)} in unpaid bills`:'Add a budget period to record transactions.'}</small></div><div class="row">${btn('Add expense','expense','plus')}${btn('Add income','income','plus')}${btn('Transfer money','transfer','transfer')}${btn('Adjust budget','page','pie','', 'data-page="Budget Planner"')}</div></section>
+ <div class="split"><section class="card"><div class="row between"><h2>Category budgets</h2>${btn('Edit allocations','page','edit','text','data-page="Budget Planner"')}</div>${categoryBars(p)}</section><section class="card"><h2>Insights</h2>${insights(p)}</section></div>
+ <div class="split"><section class="card"><div class="row between"><h2>Latest transactions</h2>${btn('See history','page','list','text','data-page="Transactions"')}</div>${recent.length?recent.map(t=>txRow(t)).join(''):empty('No transactions yet','Add an income or expense to see your recent activity.')}</section><section class="card"><div class="row between"><h2>Fixed expenses</h2>${btn('Add bill','fixed-add','plus','text')}</div>${fixedRows(rows('FixedExpenses').filter(f=>liveBill(f)&&unpaid(f)).sort((a,b)=>day(a.due_date).localeCompare(day(b.due_date))).slice(0,5))}</section></div>`;
+}
+function filterFields(kind='transactions'){
+ const analytics=kind==='analytics', f=analytics?state.analytics:state.filters;
+ return `<form class="filters" id="${kind}-filters">${analytics?field('Budget period',select('period',[['','All periods'],...periodList()],f.period||'')):field('Search',input('q',f.q,'type="search" placeholder="Name or notes"'))}
+ ${field('From',input('from',f.from,'type="date"'))}${field('To',input('to',f.to,'type="date"'))}${field('Category',select('cat',[['','All categories'],...catList()],f.cat||''))}${field('Account',select('account',[['','All accounts'],...accountList()],f.account||''))}
+ ${analytics?'':field('Type',select('type',[['','All types'],['expense','Expense'],['income','Income']],f.type||''))+field('Sort by',select('sort',[['date','Newest date'],['oldest','Oldest date'],['amount','Largest amount'],['smallest','Smallest amount']],f.sort||'date'))}
+ <div class="row" style="align-self:end"><button type="submit" class="btn primary">Apply filters</button>${btn('Clear','clear-filters','','text',`data-kind="${kind}"`)}</div></form>`;
+}
+function filtered(f){
+ const query=type(f.q).trim();
+ return rows('Transactions').filter(t=>(!query||[t.name,t.notes,category(t.category_id)?.name,account(t.account_id)?.name].some(v=>type(v).includes(query)))&&(!f.type||f.type===type(t.type))&&(!f.cat||f.cat===t.category_id)&&(!f.account||f.account===t.account_id)&&(!f.period||f.period===t.period_id)&&(!f.from||day(t.date)>=f.from)&&(!f.to||day(t.date)<=f.to));
+}
+function transactionList(){
+ const f=state.filters, list=filtered(f);
+ const sorting={date:(a,b)=>day(b.date).localeCompare(day(a.date)),oldest:(a,b)=>day(a.date).localeCompare(day(b.date)),amount:(a,b)=>amount(b)-amount(a),smallest:(a,b)=>amount(a)-amount(b)};
+ list.sort(sorting[f.sort]||sorting.date);
+ return list;
+}
+function groupBy(list,fn){
+ const grouped=new Map();
+ for(const x of list){const key=fn(x);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(x)}
+ return grouped;
+}
+function transactions(){
+ const list=transactionList(), sortedByDate=!['amount','smallest'].includes(state.filters.sort);
+ const body=sortedByDate?[...groupBy(list,t=>day(t.date))].map(([date,tx])=>`<div class="day-group"><h3>${dateLabel(date)}</h3>${tx.map(t=>txRow(t,true)).join('')}</div>`).join(''):list.map(t=>`<div>${txRow(t,true)}<small>${dateLabel(t.date)}</small></div>`).join('');
+ return `${header('Transactions','Search, review, and export your income and expenses.',btn('Add income','income','plus')+btn('Add expense','expense','plus','primary'))}
+ <section class="card">${filterFields()}</section><section class="card"><div class="row between"><h2>History <span class="badge">${list.length}</span></h2>${btn('Export CSV','csv','download','', 'data-kind="filtered"')}</div>${body||empty('No transactions match','Try adjusting the filters or add your first transaction.')}</section>`;
+}
+function getDraft(p){
+ const cats=catSnapshot(p);
+ const ids=cats.map(x=>x.c.category_id);
+ if(state.planner?.id===p.period_id&&ids.length===state.planner.weights.length&&(!state.planner.ids||ids.every((id,i)=>id===state.planner.ids[i])))return state.planner;
+ const saved=cats.some(c=>c.record);
+ const weights=saved?cats.map(x=>percent(x.record?.percentage||0)):suggestedWeights(state.defaultProfile);
+ state.planner={id:p.period_id,ids,profile:saved?'Custom':state.defaultProfile,weights,allocations:saved?cats.map(x=>x.allocated):apportion(planCap(p),weights,10000),dirty:!saved};
+ return state.planner;
+}
+function plannerView(){
+ const p=active();
+ if(!p)return `${header('Budget Planner','Allocate flexible spending after reserving bills.',btn('Set up a period','setup','plus','primary'))}<section class="card">${empty('No active budget period','Start a budget period to create a spending plan.')}</section>`;
+ const d=getDraft(p), snapshot=catSnapshot(p), s=summary(p);
+ const planRows=snapshot.map(({c,spent,allocated},i)=>`<div class="planner-row"><div class="row">${icon(catIcon(c),17)}<strong>${esc(c.name)}</strong></div><label class="field plan-slider"><span class="muted">Adjust share</span>${input('slider',d.weights[i]/100,`type="range" min="0" max="100" step=".01" data-i="${i}" aria-label="${esc(c.name)} allocation slider"`)}</label><label class="field plan-percent"><span>Percent</span>${input('percent',d.weights[i]/100,`type="number" min="0" max="100" step=".01" data-i="${i}" aria-label="${esc(c.name)} percentage"`)}</label><label class="field plan-value"><span>Amount</span>${input('amount',asInput(d.allocations[i]),`inputmode="decimal" data-i="${i}" aria-label="${esc(c.name)} allocation amount"`)}</label><div class="plan-spent"><small>${moneySpan(spent,false)} spent · ${moneySpan(allocated,false)} approved</small><div><small data-plan-left="${i}"></small></div></div></div>`).join('');
+ const adjusted=adapt(p);
+ queueMicrotask(()=>paintPlan());
+ return `${header('Budget Planner','Plan flexible spending after setting aside fixed expenses.',btn('Manage fixed expenses','page','calendar','','data-page="Settings"'))}
+ <div class="grid3">${metric('Period resources',s.resources,'wallet')}${metric('Reserved or paid fixed bills',s.reserve+s.fixedSpent,'calendar')}${metric('Flexible budget',s.flex,'pie')}</div>
+ ${s.reserve+s.fixedSpent>s.resources?`<div class="notice warning">Fixed bills exceed this period’s resources by ${moneySpan(s.reserve+s.fixedSpent-s.resources)}.</div>`:''}
+ <div class="split"><section class="card"><div class="row between"><h2>Category allocations</h2><span class="badge" id="plan-status"></span></div>
+ ${field('Spending profile',select('plan-profile',profileOptions,d.profile,'id="plan-profile"'))}<small>Profiles provide adjustable starting percentages.</small>
+ <div id="planner-rows">${planRows||empty('No categories','Add categories in Settings.')}</div>
+ <div class="row">${btn('Reset percentages','plan-reset')}${btn('Normalize to 100%','plan-normalize')}${btn('Approve budget','plan-save','check','primary')}</div></section>
+ <div class="stack"><section class="card"><h2>Allocation breakdown</h2><div id="plan-donut"></div><div class="notice" id="plan-unallocated"></div></section>
+ <section class="card"><h2>Recommendations</h2>${adjusted?adjusted.messages.map(x=>`<p class="muted">${esc(x)}</p>`).join(''):`<p class="muted">Personalized percentage adjustments use at least two completed periods with approved budgets. You can review a spending profile at any time.</p>`}
+ ${btn('Apply recommendations','plan-recommend','check')}</section></div></div>`;
+}
+function paintPlan(){
+ const d=state.planner,p=active(), el=$('#plan-status');
+ if(!el||!p||!d||d.id!==p.period_id)return;
+ const total=sum(d.weights,x=>x), used=sum(d.allocations,x=>x), remaining=planCap(p)-used;
+ el.textContent=pctLabel(total/100)+' · '+(total===10000?'fully assigned':total<10000?'below 100%':'above 100%');
+ el.className='badge '+(total>10000||remaining<0?'negative':'');
+ $('#plan-unallocated').innerHTML=remaining<0?`${moneySpan(-remaining,false)} overallocated`:`${moneySpan(remaining,false)} unallocated`;
+ const cats=catSnapshot(p);
+ cats.forEach(({spent},i)=>{
+  const x=$(`[data-plan-left="${i}"]`);
+  if(x)x.textContent=`${cash((d.allocations[i]||0)-spent)} left after recorded spending`;
+ });
+ $('#plan-donut').innerHTML=donut(cats.map(({c},i)=>({label:c.name,value:d.allocations[i],color:color(c.color)})),'Flexible budget allocation','Nothing allocated');
+}
+function setPlan(weights,profile='Custom'){
+ const p=active(),d=getDraft(p);
+ d.weights=weights;d.allocations=apportion(planCap(p),weights,10000);d.profile=profile;d.dirty=true;
+}
+function plannerInput(el){
+ const p=active(),d=state.planner, i=Number(el.dataset.i), limit=planCap(p);
+ if(!d||!Number.isInteger(i))return;
+ d.dirty=true;d.profile='Custom';$('#plan-profile').value='Custom';
+ if(el.name==='amount'){
+  try{d.allocations[i]=el.value?toMinor(el.value,true):0;el.setCustomValidity('')}catch(e){el.setCustomValidity(e.message);return}
+  const used=sum(d.allocations,n=>n);
+  const implied=limit&&used?apportion(Number(BigInt(used)*10000n/BigInt(limit)),d.allocations):d.allocations.map(()=>0);
+  d.weights=implied;
+  if(implied.some(w=>w>10000)) el.setCustomValidity('This amount exceeds the flexible budget.');
+ }else{
+  const n=Number(el.value);
+  if(n<0||n>100||!Number.isFinite(n)){el.setCustomValidity('Enter a percentage from 0 to 100.');return}
+  el.setCustomValidity('');
+  if(el.name==='percent'&&el.value==='')return;
+  d.weights[i]=percent(n);
+  d.allocations=apportion(limit,d.weights,10000);
+ }
+ for(const field of document.querySelectorAll('#planner-rows input')){
+  if(field===el)continue;
+  const j=Number(field.dataset.i);
+  field.value=field.name==='amount'?asInput(d.allocations[j]):Math.min(d.weights[j],10000)/100;
+  field.setCustomValidity('');
+ }
+ paintPlan();
+}
+function adapt(p){
+ const previous=periods().filter(q=>type(q.status)==='completed'&&day(q.end_date)<day(p.start_date)&&budgetRows(q).length).slice(0,4);
+ if(previous.length<2)return null;
+ const cats=rows('Categories'), profiles=previous.map(catSnapshot), weights=normalize(getDraft(p).weights), messages=[];
+ const approved=profiles.map(a=>a.map(x=>x.allocated>0?x.spent/x.allocated:null));
+ const receivers=[],donors=[];
+ for(let i=0;i<cats.length;i++){
+  const rates=approved.map(a=>a[i]).filter(x=>x!==null);
+  if(rates.length<2)continue;
+  const high=rates.filter(x=>x>1).length, low=rates.filter(x=>x<.65).length, name=cats[i].name;
+  if(high>=2){
+   if(essential(cats[i]))receivers.push(i);
+   else messages.push(`${name} exceeded its budget in ${high} completed periods. Review purchases before raising its share.`);
+  }
+  if(low>=2){
+   donors.push(i);
+   messages.push(`${name} used less than 65% of its budget in ${low} completed periods.`);
+  }
+  if(Math.abs(rates[0]-rates[1])>=.3)messages.push(`${name} budget usage ${rates[0]>rates[1]?'rose':'fell'} by ${Math.round(Math.abs(rates[0]-rates[1])*100)} percentage points between the two latest periods with allocations.`);
+ }
+ for(const i of receivers){
+  const j=donors.find(j=>j!==i&&weights[j]>=200&&(!essential(cats[j])||approved.every(a=>a[j]===null||a[j]<.45)));
+  if(j!==undefined){weights[i]+=200;weights[j]-=200;messages.push(`Consider moving 2 percentage points from ${cats[j].name} to essential spending in ${cats[i].name}, which repeatedly exceeded its budget.`)}
+  else messages.push(`${cats[i].name} repeatedly exceeded its essential budget. Review its share when other allocations have room.`);
+ }
+ const historic=previous.flatMap(q=>txOf(q).filter(varTx)).filter(t=>amount(t)>0);
+ if(historic.length>=6){
+  const values=historic.map(amount).sort((a,b)=>a-b), median=values[Math.floor(values.length/2)];
+  const unusual=txOf(p).filter(varTx).sort((a,b)=>amount(b)-amount(a)).find(t=>amount(t)>=median*4);
+  if(unusual)messages.push(`${unusual.name} was at least four times the typical purchase in recent completed periods. Review it before treating it as recurring spending.`);
+ }
+ return messages.length?{weights,messages}:null;
+}
+const marks=(label,value)=>`data-mark="${esc(label+' · '+cash(value,state.hide))}" tabindex="0" role="button" aria-label="${esc(label+' · '+cash(value,state.hide))}"`;
+function donut(data,title,fallback='No spending in this selection'){
+ const all=data.filter(x=>x.value>0), total=sum(all,x=>x.value);
+ if(!total)return empty(fallback);
+ const circ=2*Math.PI*49;
+ let offset=0;
+ const arcs=all.map((x,i)=>{
+  const len=x.value/total*circ;
+  const out=`<circle cx="70" cy="70" r="49" fill="none" stroke="${color(x.color||PALETTE[i%PALETTE.length])}" stroke-width="22" stroke-dasharray="${len} ${Math.max(0,circ-len)}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)" style="--segment:${color(x.color||PALETTE[i%PALETTE.length])}" ${marks(x.label,x.value)}></circle>`;
+  offset+=len;return out;
+ });
+ return `<figure class="chart" aria-label="${esc(title)}"><div class="donut-layout"><svg class="plot donut" viewBox="0 0 140 140" aria-label="${esc(title)}"><circle cx="70" cy="70" r="49" stroke="var(--soft)" fill="none" stroke-width="22"/>${arcs.join('')}<text x="70" y="68" class="axis" text-anchor="middle">Total</text><text x="70" y="83" class="axis" text-anchor="middle" style="font-size:10px">${state.hide?'••••':esc(new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(total/100))}</text></svg>
+ <div class="legend">${all.map((x,i)=>`<button type="button" ${marks(x.label,x.value)}><i style="--swatch:${color(x.color||PALETTE[i%PALETTE.length])}"></i>${esc(x.label)} · ${pctLabel(x.value*100/total)}</button>`).join('')}</div></div><figcaption class="chart-output" aria-live="polite">Select a category to see its amount.</figcaption></figure>`;
+}
+function cartesian(data,title,mode='bar'){
+ if(!data.length||!data.some(d=>d.a>0||d.b>0))return empty('No data in this selection');
+ const W=440,H=195,l=51,r=11,t=18,b=37,w=W-l-r,h=H-t-b;
+ const maximum=Math.max(1,...data.map(x=>Math.max(x.a,x.b||0)));
+ const count=data.length, stride=w/count, x=i=>l+stride*(i+.5), y=v=>t+h-h*v/maximum;
+ const tickDistance=Math.ceil(count/6);
+ const shortFormat=n=>new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n/100);
+ const grid=Array.from({length:5},(_,i)=>{const val=maximum*i/4, yv=y(val);return `<path class="grid" d="M${l} ${yv}H${W-r}"/><text class="axis" text-anchor="end" x="${l-5}" y="${yv+4}">${state.hide?'••':esc(shortFormat(val))}</text>`}).join('');
+ const ticks=data.map((d,i)=>i%tickDistance===0?`<text class="axis" text-anchor="middle" x="${x(i)}" y="${H-11}">${esc(d.short||d.label)}</text>`:'').join('');
+ const titleA=data[0].seriesA||'', titleB=data[0].seriesB||'';
+ let shapes;
+ if(mode==='line'){
+  const coords=data.map((d,i)=>x(i)+','+y(d.a)).join(' ');
+  shapes=`<polygon points="${x(0)},${t+h} ${coords} ${x(count-1)},${t+h}" fill="#14916725"/><polyline points="${coords}" fill="none" stroke="#14825e" stroke-width="2.6"/>${data.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.a)}" r="${count>28?2.8:4}" fill="#42be93" ${marks(d.label,d.a)}/>`).join('')}`;
+ }else{
+  const two=data.some(d=>d.b!==undefined), bw=Math.max(1,Math.min(two?22:38,stride*(two?.28:.58)));
+  shapes=data.map((d,i)=>[[d.a,two?x(i)-bw-1:x(i)-bw/2,'#168761',titleA],...(two?[[d.b||0,x(i)+1,'#8093d0',titleB]]:[])].map(([v,xv,c,name])=>`<rect x="${xv}" y="${Math.min(y(v),t+h-2)}" height="${Math.max(2,t+h-y(v))}" width="${bw}" rx="${Math.min(bw/3,4)}" fill="${c}" ${marks(d.label+(name?' '+name:''),v)}/>`).join('')).join('');
+ }
+ return `<figure class="chart" aria-label="${esc(title)}"><svg class="plot" viewBox="0 0 ${W} ${H}" aria-label="${esc(title)}">${grid}${ticks}${shapes}</svg>${titleB?`<div class="row"><small class="row"><i class="dot" style="--swatch:#168761"></i>${esc(titleA)}</small><small class="row"><i class="dot" style="--swatch:#8093d0"></i>${esc(titleB)}</small></div>`:''}<figcaption class="chart-output" aria-live="polite">Select a point or bar for details.</figcaption></figure>`;
+}
+function weekStart(date){
+ const weekday=new Date(dayTime(date)).getUTCDay();
+ return shift(date,-((weekday+6)%7));
+}
+function rollup(map,key,value){
+ map.set(key,(map.get(key)||0)+value);
+}
+function heatmap(expenses,to){
+ const end=shift(to,(6-new Date(dayTime(to)).getUTCDay()+7)%7);
+ const start=shift(end,-90);
+ const by=groupBy(expenses,t=>day(t.date)), max=Math.max(1,...[...by.values()].map(x=>sum(x,amount)));
+ return `<figure class="chart"><div class="heat">${Array.from({length:91},(_,i)=>{
+  const date=shift(start,i),v=sum(by.get(date)||[],amount);
+  return `<button type="button" title="${esc(dateLabel(date))}" ${marks(dateLabel(date),v)} style="--level:${v?Math.max(13,Math.round(v*100/max)):0}%"></button>`;
+ }).join('')}</div><figcaption class="chart-output" aria-live="polite">13 weeks through ${dateLabel(end)}. Select a day for its total.</figcaption></figure>`;
+}
+function analyticsView(){
+ const filter=state.analytics, list=filtered(filter).filter(t=>dateOK(day(t.date))), exp=list.filter(isExpense), p=find('Periods',filter.period||active()?.period_id);
+ const grouped=groupBy(exp,t=>t.category_id), catData=[...grouped].map(([id,list])=>({label:category(id)?.name||'Uncategorized',value:sum(list,amount),color:color(category(id)?.color)})).sort((a,b)=>b.value-a.value);
+ const dayTotals=new Map(),weekTotals=new Map(),months=new Map();
+ const dates=list.map(t=>day(t.date)).sort();
+ for(const t of list){
+  const d=day(t.date),m=d.slice(0,7);
+  if(!months.has(m))months.set(m,{a:0,b:0});
+  months.get(m)[isExpense(t)?'b':'a']+=amount(t);
+  if(isExpense(t)){rollup(dayTotals,d,amount(t));rollup(weekTotals,weekStart(d),amount(t))}
+ }
+ const selectedPeriod=find('Periods',filter.period);
+ const end=filter.to||(selectedPeriod?day(selectedPeriod.end_date):dates.at(-1))||localDay(), start=filter.from||(selectedPeriod?day(selectedPeriod.start_date):dates[0])||end;
+ const lastDay=dateOK(end)?end:localDay(), firstDay=dateOK(start)&&start<=lastDay?start:lastDay;
+ const length=days(firstDay,lastDay)+1;
+ const daily=Array.from({length:Math.min(45,length)},(_,i)=>{
+  const date=shift(lastDay,i-Math.min(45,length)+1);return {label:dateLabel(date),short:dateLabel(date,true),a:dayTotals.get(date)||0};
+ });
+ const endWeek=weekStart(lastDay),weeks=Math.min(16,Math.floor(days(weekStart(firstDay),endWeek)/7)+1);
+ const weekly=Array.from({length:weeks},(_,i)=>{const d=shift(endWeek,(i-weeks+1)*7);return {label:'Week of '+dateLabel(d),short:dateLabel(d,true),a:weekTotals.get(d)||0}});
+ const monthly=[...months].sort(([a],[b])=>a.localeCompare(b)).slice(-12).map(([label,v])=>({label,short:new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'}).format(dayTime(label+'-01')),a:v.a,b:v.b,seriesA:'Income',seriesB:'Expenses'}));
+ const budget=p?catSnapshot(p).filter(({c})=>!filter.cat||filter.cat===c.category_id).map(({c,allocated})=>({
+  label:c.name,short:c.name.slice(0,5),a:allocated,b:sum(exp.filter(t=>t.period_id===p.period_id&&t.category_id===c.category_id&&varTx(t)),amount),seriesA:'Approved',seriesB:'Flexible spending'
+ })): [];
+ const expenseTotal=sum(exp,amount),incomeTotal=sum(list.filter(t=>!isExpense(t)),amount);
+ const e=sum(exp.filter(t=>essential(category(t.category_id))),amount), optional=sum(exp.filter(t=>category(t.category_id)&&!essential(category(t.category_id))),amount);
+ const largest=[...exp].sort((a,b)=>amount(b)-amount(a)).slice(0,5);
+ const panel=(title,content,detail='')=>`<section class="card"><h2>${title}</h2>${detail?`<small>${detail}</small>`:''}${content}</section>`;
+ return `${header('Analytics','Explore spending patterns from your Google Sheets records.')}${panel('Filters',filterFields('analytics'))}
+ <div class="grid3">${metric('Income in selection',incomeTotal,'plus',true,'positive')}${metric('Expenses in selection',expenseTotal,'minus')}${metric('Average daily spending',Math.round(expenseTotal/length),'chart')}</div>
+ <div class="grid2 analytics-grid">
+ ${panel('Spending by category',donut(catData,'Spending by category'))}
+ ${panel('Daily spending',cartesian(daily,'Daily spending','line'),'Up to 45 days from the end of your selection.')}
+ ${panel('Weekly spending',cartesian(weekly,'Weekly spending'),'Up to 16 weeks, starting on Monday.')}
+ ${panel('Income vs. expenses',cartesian([{label:'Selected range',a:incomeTotal,b:expenseTotal,seriesA:'Income',seriesB:'Expenses'}],'Income versus expenses'))}
+ ${panel('Budget vs. actual',cartesian(budget,'Budget versus actual'),p?'Actual reflects flexible spending in the selected or active period. Approved budgets cover the whole period.':'Select a budget period to compare spending.')}
+ ${panel('Essential vs. optional',donut([{label:'Essential',value:e},{label:'Optional',value:optional},{label:'Unclassified',value:expenseTotal-e-optional}],'Essential versus optional spending'))}
+ ${panel('Monthly spending comparison',cartesian(monthly,'Monthly spending comparison'))}
+ ${panel('Spending calendar',exp.length?heatmap(exp,lastDay):empty('No expenses in this selection'))}
+ ${panel('Highest spending categories',catData.length?catData.slice(0,5).map(x=>`<div class="entry"><i class="dot" style="--swatch:${x.color}"></i><div class="grow">${esc(x.label)}</div><strong>${moneySpan(x.value)}</strong></div>`).join(''):empty('No category spending'))}
+ ${panel('Largest purchases',largest.length?largest.map(t=>txRow(t)).join(''):empty('No purchases in this selection'))}
+ </div>`;
+}
+function accountsView(){
+ return `${header('Financial Accounts','Track balances across cash, bank, and other accounts.',btn('Transfer money','transfer','transfer')+btn('Add account','account-add','plus','primary'))}
+ <div class="grid3">${rows('Accounts').map(a=>`<article class="card"><div class="row between"><span class="glyph">${icon(type(a.type)==='bank'?'bank':'wallet')}</span><span class="badge">${esc(a.type)}</span></div><h2>${esc(a.name)}</h2><div class="money" style="font-size:1.45rem;font-weight:690">${moneySpan(acctBalance(a.account_id))}</div><small>Opening balance · ${moneySpan(amt(a.opening_balance))}</small>${btn('Edit account','account-edit','edit','',idAttr(a.account_id))}</article>`).join('')||`<article class="card">${empty('No accounts yet')}</article>`}</div>
+ <section class="card"><div class="row between"><h2>Transfers</h2><span class="badge">Between accounts</span></div>${[...rows('Transfers')].sort((a,b)=>day(b.date).localeCompare(day(a.date))).map(t=>`<div class="entry"><span class="glyph">${icon('transfer',17)}</span><div class="grow"><strong>${esc(account(t.source_account_id)?.name||'Unknown')} to ${esc(account(t.destination_account_id)?.name||'Unknown')}</strong><div><small>${dateLabel(t.date)}</small></div></div><span class="amount">${moneySpan(amount(t))}</span></div>`).join('')||empty('No transfers yet','Move money between your accounts to keep both balances accurate.')}</section>`;
+}
+function settingsView(){
+ const p=active();
+ return `${header('Settings','Manage your profile, accounts, categories, and connection.')}
+ <div class="grid2 settings-grid"><section class="card"><h2>Profile & appearance</h2><div class="row"><span class="avatar">${esc(state.name.slice(0,1).toUpperCase())}</span><strong style="overflow-wrap:anywhere">${esc(state.name)}</strong></div><small>Currency · ${esc(currency())} · English</small><div class="row">${btn('Switch user','switch','user')}${btn(theme==='dark'?'Use light mode':'Use dark mode','theme',theme==='dark'?'sun':'moon')}</div>
+ ${field('Default spending profile for this session',select('default-profile',profileOptions,state.defaultProfile,'id="default-profile"'))}<small>Google Sheets stores approved budgets and category percentages. The profile selector resets when you switch users or reload.</small></section>
+ <section class="card"><h2>Google Sheets</h2>${status()}<p class="muted">Anyone with the endpoint and username can access or modify that profile. Use test or non-sensitive data.</p><div class="row">${btn('Test connection','health','check')}${btn('Refresh database','refresh','refresh')}${btn('Export CSV','csv','download')}${btn('Data and compatibility','data-help','list','text')}</div></section></div>
+ <section class="card"><div class="row between"><h2>Budget periods</h2>${btn(p&&day(p.end_date)>=localDay()?'Review current period':'Start next period',p&&day(p.end_date)>=localDay()?'period-details':'setup','calendar','',p?idAttr(p.period_id):'')}</div>
+ ${periods().filter(q=>type(q.status)!=='draft').map(q=>`<div class="entry"><span class="glyph">${icon('calendar',17)}</span><div class="grow"><strong>${dateLabel(q.start_date,true)} – ${dateLabel(q.end_date)}</strong><div><small>Opening ${moneySpan(amt(q.opening_balance))} · Unspent ${moneySpan(summary(q).remaining)}</small></div></div><span class="badge">${esc(q.status)}</span>${btn('Summary','period-details','','',idAttr(q.period_id))}</div>`).join('')||empty('No approved periods yet')}</section>
+ <section class="card"><div class="row between"><h2>Category management</h2>${btn('Add category','category-add','plus')}</div>
+ ${rows('Categories').map(c=>`<div class="entry"><span class="glyph" style="color:${color(c.color)}">${icon(catIcon(c),17)}</span><div class="grow"><strong>${esc(c.name)}</strong><div><small>${esc(c.classification)} · ${pctLabel(Number(c.percentage))} custom starting share</small></div></div>${iconBtn('Edit '+c.name,'category-edit','edit',idAttr(c.category_id))}</div>`).join('')||empty('No categories')}</section>
+ <section class="card"><div class="row between"><h2>Fixed expense management</h2>${btn('Add fixed expense','fixed-add','plus')}</div>${fixedRows(rows('FixedExpenses').filter(liveBill))}</section>
+ <section class="card"><div class="row between"><h2>Account management</h2>${btn('Manage accounts','page','wallet','','data-page="Financial Accounts"')}</div><small>${rows('Accounts').length} financial accounts</small></section>`;
+}
+function paintModal(title,html){
+ dialog.innerHTML=`<div class="modal"><div class="modal-head"><h2 id="modal-title">${esc(title)}</h2>${iconBtn('Close dialog','close','close')}</div>${html}</div>`;
+ if(!dialog.open)dialog.showModal();
+}
+function formModal(title,html,label,handler,after){
+ paintModal(title,`<form class="stack" id="modal-form"><fieldset class="stack">${html}</fieldset><div class="notice error" role="alert" id="modal-error" hidden></div><div class="modal-actions">${btn('Cancel','close')}<button type="submit" class="btn primary">${esc(label)}</button></div></form>`);
+ const form=$('#modal-form'), submit=$('button[type=submit]',form), fieldset=$('fieldset',form), error=$('#modal-error');
+ form.addEventListener('submit',async e=>{
+  e.preventDefault(); if(submit.disabled)return;
+  const values=Object.fromEntries(new FormData(form));
+  error.hidden=true;
+  fieldset.disabled=true;submit.disabled=true;submit.textContent='Working…';
+  try{
+   const result=await handler(values,form);
+   if(result===false)return;
+   dialog.close();
+   render();
+   await after?.(result);
+  }catch(e){
+   error.textContent=e.message;error.hidden=false;
+   error.tabIndex=-1;error.focus();
+   submit.textContent=e instanceof ApiError||state.status==='Synchronization failed'?'Retry':label;
+  }finally{fieldset.disabled=false;submit.disabled=false;if(submit.textContent==='Working…')submit.textContent=label}
+ });
+ return form;
+}
+function confirmModal(title,message,label,work,after){
+ return formModal(title,`<p class="muted">${esc(message)}</p>`,label,work,after);
+}
+function needPeriod(){
+ if(active())return active();
+ setup();
+ return null;
+}
+function dateValue(raw,label='Date'){
+ const d=day(raw);
+ if(!dateOK(d))throw Error(label+' must be a valid date.');
+ return d;
+}
+function inPeriod(d,p){return !!p&&d>=day(p.start_date)&&d<=day(p.end_date)}
+function choosePeriod(d,preferred){
+ const approved=periods().filter(p=>['active','completed'].includes(type(p.status))&&inPeriod(d,p));
+ return approved.find(p=>p.period_id===preferred)||approved[0];
+}
+function verifyRefs({accountId,categoryId,periodId}){
+ if(accountId!==undefined&&!account(accountId))throw Error('Choose an existing account.');
+ if(categoryId!==undefined&&!category(categoryId))throw Error('Choose an existing category.');
+ if(periodId!==undefined&&!find('Periods',periodId))throw Error('Choose an existing period.');
+}
+const dateField=(name,label,value,attrs='')=>field(label,input(name,value,`type="date" required ${attrs}`));
+const moneyField=(name,label,value='',attrs='')=>field(label,input(name,value,`inputmode="decimal" required placeholder="0.00" ${attrs}`));
+const nameField=(name,label,value='',attrs='')=>field(label,input(name,value,`required maxlength="110" ${attrs}`));
+const categoryField=(name,value='',required=true)=>field('Category',select(name,[['','Choose a category'],...catList()],value,required?'required':''));
+const accountField=(name,value='',label='Account')=>field(label,select(name,accountList(),value,'required'));
+function saveNotice(message){toast(message+' · Synced with Google Sheets.')}
+function txDetails(t){
+ if(!t)return;
+ const fixed=fixedForTxn(t);
+ paintModal(t.name,`<div class="stack"><div class="row between"><strong class="money">${cash(amount(t),state.hide)}</strong><span class="badge">${esc(type(t.type))}</span></div><p class="muted">${dateLabel(t.date)} · ${esc(account(t.account_id)?.name||'Unknown account')}${isExpense(t)?' · '+esc(category(t.category_id)?.name||'Uncategorized'):''}</p>${t.notes?`<p>${esc(t.notes)}</p>`:''}${fixed?`<div class="notice">Linked to fixed expense ${esc(fixed.name)}. Reverse the payment in fixed expense management to remove it.</div>`:''}<div class="modal-actions">${fixed?btn('View obligation','fixed-details','calendar','',idAttr(fixed.expense_id)):btn('Delete','tx-delete','trash','danger',idAttr(t.transaction_id))+btn('Edit transaction','tx-edit','edit','primary',idAttr(t.transaction_id))}</div></div>`);
+}
+function categoryGrid(value){
+ return `<fieldset><legend>Category</legend><div class="category-grid">${rows('Categories').map(c=>`<label><input type="radio" name="category" value="${esc(c.category_id)}" required ${value===c.category_id?'checked':''}>${icon(catIcon(c),15)} ${esc(c.name)}</label>`).join('')}</div></fieldset>`;
+}
+function txDialog(kind,t){
+ const existingPeriod=t&&find('Periods',t.period_id);
+ const p=existingPeriod||needPeriod();
+ if(!p)return;
+ if(!accountList().length){accountDialog();return}
+ if(kind==='expense'&&!catList().length){categoryDialog();return}
+ const exp=kind==='expense', persistedId=t?.transaction_id||uid(), defaultAccount=t?.account_id||accountList()[0]?.[0];
+ const names=[...new Set(rows('Transactions').filter(x=>type(x.type)===kind).map(x=>x.name))].slice(-40);
+ const currentDate=localDay();
+ const defaultDate=t?day(t.date):currentDate;
+ const list=`<datalist id="tx-names">${(exp?names:[...new Set(['Salary','Bonus','Freelance income','Gift','Reimbursement','Other income',...names])]).map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>`;
+ const body=`${nameField('name',exp?'Purchase name':'Income source',t?.name,'list="tx-names" autocomplete="off"')}${list}
+ <div class="grid2">${moneyField('amount','Amount · '+currency(),t?asInput(amount(t)):'')}${dateField('date','Date',defaultDate,'max="'+currentDate+'"')}</div>
+ ${exp?categoryGrid(t?.category_id):''}${accountField('account',defaultAccount,exp?'Pay from':'Deposit to')}
+ ${field('Notes <small>optional</small>',`<textarea name="notes" rows="2" maxlength="500">${esc(t?.notes)}</textarea>`)}
+ ${exp?`<div id="expense-preview" class="notice">Enter an amount and category to preview this purchase.</div>`:t?'':`<div class="notice">After the income syncs, you can decide how to allocate it.</div>`}`;
+ const form=formModal(t?'Edit transaction':exp?'Add expense':'Add income',body,t?'Save changes':exp?'Record expense':'Record income',async v=>{
+  const date=dateValue(v.date);
+  if(date>localDay())throw Error('Record money on the date you received or spent it.');
+  const values={name:clean(v.name,exp?'Purchase name':'Income source'),amount:toMinor(v.amount),account_id:v.account,category_id:exp?v.category:'',type:kind,date,notes:clean(v.notes,'Notes',500,true)};
+  const op=t?'update':'add';
+  await commit(()=>{
+   const period=choosePeriod(date,t?.period_id);
+   if(!period)throw Error('This date is outside your approved budget periods. Start the next period or choose another date.');
+   verifyRefs({accountId:v.account,categoryId:exp?v.category:undefined,periodId:period.period_id});
+   return [changed('Transactions',op,persistedId,{...(!t?{transaction_id:persistedId}:{}),...values,period_id:period.period_id})];
+  });
+  return choosePeriod(date,t?.period_id);
+ },period=>{
+  saveNotice(t?'Transaction updated':exp?'Expense recorded':'Income recorded');
+  if(!exp&&!t&&period?.period_id===active()?.period_id)incomeChoices(amount(find('Transactions',persistedId)),period);
+ });
+ if(exp){
+  const preview=$('#expense-preview',form);
+  const update=()=>{
+   const v=Object.fromEntries(new FormData(form));
+   try{
+    const value=toMinor(v.amount), q=choosePeriod(v.date,t?.period_id);
+    const cat=catSnapshot(q).find(x=>x.c.category_id===v.category);
+    if(!cat||!q){preview.textContent='Choose a category and a date in an approved period to preview the purchase.';return}
+    const prior=t&&t.category_id===v.category&&t.period_id===q.period_id?amount(t):0;
+    const spent=cat.spent-prior+value, left=cat.allocated-spent;
+    const total=summary(q).balance+(t?amount(t):0)-value;
+    preview.className='notice'+(left<0?' warning':'');
+    preview.innerHTML=`<div>Purchase · ${moneySpan(value,false)}</div><div>Balance after purchase · ${moneySpan(total,false)}</div><div>Category remaining · ${moneySpan(left,false)} · ${pct(spent,cat.allocated)}% used</div>${left<0?'<strong>You can record this purchase even though it exceeds the category budget.</strong>':''}`;
+   }catch{preview.className='notice';preview.textContent='Enter a valid amount and category to preview this purchase.'}
+  };
+  form.addEventListener('input',e=>{
+   if(e.target.name==='name'){
+    const prior=[...rows('Transactions')].filter(isExpense).sort((a,b)=>day(b.date).localeCompare(day(a.date))).find(x=>type(x.name)===type(e.target.value)&&category(x.category_id));
+    if(prior){for(const c of form.querySelectorAll('[name=category]'))c.checked=c.value===prior.category_id}
+   }
+   update();
+  });
+  update();
+ }
+}
+function incomeChoices(n,p){
+ const items=[['leave','Leave it unallocated'],['proportional','Distribute using approved percentages'],['recommended','Review a recommended distribution'],['selected','Allocate to selected categories']];
+ const f=formModal('Allocate new income',`<p>You added ${cash(n,state.hide)}. Your approved budget updates after you review and approve a draft.</p>${field('Allocation choice',select('choice',items,'leave'))}<div id="income-cats" hidden>${rows('Categories').map(c=>`<label class="row"><input type="checkbox" name="income-category" value="${esc(c.category_id)}">${esc(c.name)}</label>`).join('')}</div>`,'Continue',(v,form)=>{
+  if(v.choice==='leave')return 'leave';
+  const cats=catSnapshot(p), chosen=[...form.querySelectorAll('input:checked')].map(el=>el.value);
+  if(v.choice==='selected'&&!chosen.length)throw Error('Select at least one category.');
+  const base=cats.map(x=>x.allocated), remaining=Math.max(0,planCap(p)-sum(base,x=>x));
+  let allocations, profile='Custom', weights;
+  if(v.choice==='recommended'){
+   profile=state.defaultProfile;weights=suggestedWeights(profile);allocations=apportion(planCap(p),weights,10000);
+  }else{
+   const shares=v.choice==='selected'?cats.map(x=>chosen.includes(x.c.category_id)?1:0):normalize(cats.map(x=>percent(x.record?.percentage||0)));
+   const inc=apportion(Math.min(remaining,n),shares);
+   allocations=base.map((a,i)=>a+inc[i]);
+   const cap=planCap(p), used=sum(allocations,x=>x);
+   weights=cap&&used?apportion(Number(BigInt(used)*10000n/BigInt(cap)),allocations):allocations.map(()=>0);
+  }
+  state.planner={id:p.period_id,ids:cats.map(x=>x.c.category_id),profile,weights,allocations,dirty:true};
+  return 'planner';
+ },choice=>{if(choice==='planner')navigate('Budget Planner');else toast('New income remains unallocated.')});
+ f.elements.choice.addEventListener('change',()=>{$('#income-cats').hidden=f.elements.choice.value!=='selected'});
+}
+function accountDialog(a){
+ const id=a?.account_id||uid();
+ formModal(a?'Edit account':'Add an account',`${nameField('name','Account name',a?.name)}${field('Account type',select('type',[['cash','Cash'],['bank','Bank'],['card','Card'],['other','Other']],a?.type||'cash'))}${moneyField('opening','Opening balance · '+currency(),a?asInput(amt(a.opening_balance)):'0.00')}<small>Opening balance represents money already in this account when you began tracking it.</small>`,'Save account',async v=>{
+  const opening=toMinor(v.opening,true,true), values={name:clean(v.name,'Account name'),type:v.type,opening_balance:opening};
+  if(!['cash','bank','card','other'].includes(v.type))throw Error('Choose an account type.');
+  await commit(()=>[changed('Accounts',a?'update':'add',id,{...(a?{}:{account_id:id}),...values})]);
+ },()=>saveNotice('Account saved'));
+}
+function transferDialog(){
+ const accounts=accountList();
+ if(accounts.length<2){toast('Create two accounts before transferring money.',true);accountDialog();return}
+ const id=uid();
+ formModal('Transfer money',`<div class="grid2">${accountField('source',accounts[0][0],'From account')}${accountField('dest',accounts[1][0],'To account')}</div>
+ <div class="grid2">${moneyField('amount','Amount · '+currency())}${dateField('date','Date',localDay(),'max="'+localDay()+'"')}</div><div class="notice">The transfer changes the two account balances. Your total balance, income, and expenses stay the same.</div>`,'Confirm transfer',async v=>{
+  const date=dateValue(v.date),n=toMinor(v.amount);
+  if(date>localDay()||v.source===v.dest)throw Error('Choose different accounts and a date no later than today.');
+  await commit(()=>{
+   verifyRefs({accountId:v.source});verifyRefs({accountId:v.dest});
+   if(!find('Transfers',id)&&n>Math.min(acctBalance(v.source),acctBalance(v.source,date)))throw Error('The source account has insufficient funds for that date.');
+   return [changed('Transfers','add',id,{transfer_id:id,source_account_id:v.source,destination_account_id:v.dest,amount:n,date})];
+  });
+ },()=>saveNotice('Transfer recorded'));
+}
+function categoryDialog(c){
+ const id=c?.category_id||uid();
+ formModal(c?'Edit category':'Add category',`${nameField('name','Category name',c?.name)}<div class="grid2">${field('Custom starting percentage',input('percentage',c?.percentage??0,'type="number" min="0" max="100" step=".01" required'))}${field('Classification',select('classification',[['Essential','Essential'],['Optional','Optional']],essential(c)?'Essential':'Optional'))}</div>${field('Color',input('color',color(c?.color),'type="color" required'))}<small>Category changes are reflected throughout your history. Existing budget allocations retain their approved values.</small>`,'Save category',async v=>{
+  const name=clean(v.name,'Category name'), percentage=Number(v.percentage);
+  if(!Number.isFinite(percentage)||percentage<0||percentage>100)throw Error('Enter a percentage from 0 to 100.');
+  if(!/^#[0-9a-f]{6}$/i.test(v.color)||!['Essential','Optional'].includes(v.classification))throw Error('Choose a valid classification and color.');
+  await commit(()=>{
+   if(rows('Categories').some(x=>x.category_id!==id&&type(x.name)===type(name)))throw Error('A category with this name already exists.');
+   return [changed('Categories',c?'update':'add',id,{...(c?{}:{category_id:id}),name,percentage,classification:v.classification,color:v.color})];
+  });
+  state.planner=null;
+ },()=>saveNotice('Category saved'));
+}
+function fixedDialog(f){
+ const p=f?find('Periods',f.period_id):needPeriod();
+ if(!p)return;
+ if(!catList().length){categoryDialog();return}
+ if(f&&!unpaid(f)){fixedDetails(f);return}
+ const id=f?.expense_id||uid();
+ formModal(f?'Edit fixed expense':'Add fixed expense',`${nameField('name','Expense name',f?.name)}<div class="grid2">${moneyField('amount','Amount · '+currency(),f?asInput(amount(f)):'')}${dateField('due','Due date',f?day(f.due_date):localDay())}</div>${categoryField('category',f?.category_id)}${field('Budget period',select('period',periodList(),p.period_id,'required'))}<small>Status · Unpaid. You can record payment in the obligation’s details.</small>`,'Save fixed expense',async v=>{
+  const values={name:clean(v.name,'Expense name'),category_id:v.category,amount:toMinor(v.amount),due_date:dateValue(v.due,'Due date'),status:'unpaid',period_id:v.period};
+  await commit(()=>{
+   verifyRefs({categoryId:v.category,periodId:v.period});
+   if(f&&!unpaid(find('FixedExpenses',id)||f))throw Error('This obligation has already been paid.');
+   return [changed('FixedExpenses',f?'update':'add',id,{...(f?{}:{expense_id:id}),...values})];
+  });
+ },()=>saveNotice('Fixed expense saved'));
+}
+function fixedDetails(f){
+ if(!f)return;
+ const t=linked(f), done=!unpaid(f);
+ paintModal(f.name,`<div class="stack"><div class="row between"><strong class="money">${cash(amount(f),state.hide)}</strong><span class="badge">${done?'Paid':day(f.due_date)<localDay()?'Overdue':'Upcoming'}</span></div>
+ <p class="muted">Due ${dateLabel(f.due_date)} · ${esc(category(f.category_id)?.name||'Uncategorized')}</p>
+ ${t?`<p>Payment recorded on ${dateLabel(t.date)} from ${esc(account(t.account_id)?.name||'an account')}.</p>`:done?'<p class="notice">This obligation was marked paid without a linked MoneyTrack payment record.</p>':''}
+ <div class="modal-actions">${done?t?(!paid(f)?btn('Sync paid status','fixed-reconcile','check','',idAttr(f.expense_id)):'')+btn('Reverse payment','fixed-reverse','refresh','danger',idAttr(f.expense_id)):'':btn('Delete bill','fixed-delete','trash','danger',idAttr(f.expense_id))+btn('Edit bill','fixed-edit','edit','',idAttr(f.expense_id))+btn('Record payment','fixed-pay','check','primary',idAttr(f.expense_id))}</div></div>`);
+}
+function fixedPayment(f){
+ if(!f||!unpaid(f))return;
+ if(!accountList().length){accountDialog();return}
+ const id=fixedTxnId(f.expense_id), initial=accountList()[0]?.[0];
+ formModal('Record fixed payment',`<p><strong>${esc(f.name)}</strong> · ${cash(amount(f),state.hide)}</p>${accountField('account',initial,'Pay from')}${dateField('date','Payment date',localDay(),'max="'+localDay()+'"')}<small>This records a withdrawal and marks the bill paid.</small>`,'Record payment',async v=>{
+  const date=dateValue(v.date);
+  if(date>localDay())throw Error('Choose a date no later than today.');
+  await commit(()=>{
+   const current=find('FixedExpenses',f.expense_id), existing=linked(f);
+   if(!current)throw Error('This obligation no longer exists.');
+   if(!existing&&paid(current))throw Error('This obligation has already been paid.');
+   if(existing&&(existing.account_id!==v.account||day(existing.date)!==date))throw Error('A payment already exists with another account or date. Refresh and review the bill.');
+   const p=choosePeriod(date,f.period_id);
+   if(!p&&!existing)throw Error('Choose a payment date in an approved budget period.');
+   verifyRefs({accountId:v.account,categoryId:current.category_id});
+   return [
+    ...(existing?[]:[changed('Transactions','add',id,{transaction_id:id,account_id:v.account,type:'expense',name:clean(current.name,'Expense name'),amount:amount(current),category_id:current.category_id,date,notes:'',period_id:p.period_id})]),
+    changed('FixedExpenses','update',f.expense_id,{status:'paid'})
+   ];
+  });
+ },()=>saveNotice('Fixed payment recorded'));
+}
+function reversePayment(f){
+ confirmModal('Reverse payment?', 'The linked expense will be removed and the bill will be due again. Do this only to correct the records.', 'Reverse payment',async()=>{
+  await commit(()=>[changed('FixedExpenses','update',f.expense_id,{status:'unpaid'}),changed('Transactions','delete',fixedTxnId(f.expense_id))]);
+ },()=>saveNotice('Fixed payment reversed'));
+}
+function periodDetails(p){
+ if(!p)return;
+ const s=summary(p), expired=day(p.end_date)<localDay();
+ paintModal('Budget period summary',`<div class="stack"><p>${dateLabel(p.start_date)} – ${dateLabel(p.end_date)} · <span class="badge">${esc(p.status)}</span></p><div class="grid2">${metric('Opening budget',s.opening,'wallet')}${metric('Income',s.income,'plus')}${metric('Expenses',s.expenses,'minus')}${metric('Unspent period money',s.remaining,'pie')}</div><p class="muted">Current account balances include activity across all periods.</p><div class="modal-actions">${p===active()&&expired?btn('Start next period','setup','calendar','primary'):btn('Done','close')}</div></div>`);
+}
+function availableCarry(previous,balance){
+ return Math.min(Math.max(0,balance),Math.max(0,previous?summary(previous).remaining:0));
+}
+function setup(){
+ const previous=active();
+ if(previous&&day(previous.end_date)>=localDay()){
+  periodDetails(previous);
+  toast('Your current budget period is still active.');
+  return;
+ }
+ const prior=previous||periods().find(p=>type(p.status)==='completed');
+ const onboarding=!periods().some(p=>type(p.status)!=='draft')&&!rows('Transactions').length&&!rows('Transfers').length;
+ const initialCash=rows('Accounts').find(a=>type(a.type)==='cash'), initialBank=rows('Accounts').find(a=>type(a.type)==='bank');
+ const balance=summary(previous).balance, carry=availableCarry(prior,balance), today=localDay();
+ const resume=periods().find(x=>type(x.status)==='draft');
+ const draft=state.setupDraft||{
+  id:resume?.period_id||uid(), cashId:initialCash?.account_id||uid(),bankId:initialBank?.account_id||uid(), fixed:resume?fixedOf(resume).filter(unpaid):[],
+  start:resume?day(resume.start_date):today,end:resume?day(resume.end_date):shift(today,29),profile:state.defaultProfile,
+  mode:'salary',available:resume?asInput(amt(resume.opening_balance)):asInput(Math.max(0,balance)),
+  cash:asInput(amt(initialCash?.opening_balance)),bank:asInput(amt(initialBank?.opening_balance)),salary:'',carry:!!prior
+ };
+ state.setupDraft=draft;
+ const sources=onboarding?'<small>Cash and bank should add up to your available money. Upcoming salary is only added as income after you receive it.</small>':`<div class="notice">Account balance · ${cash(balance,state.hide)}${prior?` · Previous period unspent · ${cash(summary(prior).remaining,state.hide)}`:''}. Starting a period keeps your account balances and transaction history.</div>`;
+ const labels=[['salary','Salary-to-salary'],['month','Calendar month'],['custom','Custom dates']];
+ const body=`<div class="grid2">${field('Budget cycle',select('mode',labels,draft.mode))}${field('Spending profile',select('profile',profileOptions,draft.profile))}</div>
+ <div class="grid2">${dateField('start','Budget start',draft.start)}${dateField('end','Budget end / next salary date',draft.end)}</div>
+ <div class="grid2">${moneyField('available',onboarding?'Available money · '+currency():'Starting budget · '+currency(),draft.available)}${field('Expected salary <small>optional</small>',input('salary',draft.salary,'inputmode="decimal" placeholder="0.00"'))}</div>
+ ${onboarding?`<div class="grid2">${moneyField('cash','Cash balance',draft.cash)}${moneyField('bank','Bank balance',draft.bank)}</div>`:prior?`<label class="row"><input name="carry" type="checkbox" ${draft.carry?'checked':''}> Include up to ${cash(carry,state.hide)} unspent from the previous period</label><small>The starting budget includes the carry amount when selected. Enter your intended total.</small>`:''}
+ ${sources}<div class="stack" id="setup-fixed"></div><div>${btn('Add an optional fixed expense','setup-add-fixed','plus')}</div>`;
+ const form=formModal(onboarding?'Set up your first budget':'Start a new budget period',body,'Review budget',(v,form)=>{
+  const season={start:dateValue(v.start,'Start date'),end:dateValue(v.end,'End date')};
+  if(season.end<season.start)throw Error('End date must be on or after the start date.');
+  if(season.end<today)throw Error('Choose an end date on or after today.');
+  const planned=toMinor(v.available,true), salary=v.salary?toMinor(v.salary,true):0;
+  let cashBalance=0,bankBalance=0;
+  if(onboarding){
+   cashBalance=toMinor(v.cash,true);bankBalance=toMinor(v.bank,true);
+   const other=sum(rows('Accounts').filter(a=>a!==initialBank&&a!==initialCash),a=>amt(a.opening_balance));
+   if(cashBalance+bankBalance+other!==planned)throw Error('The opening balances must add up to the available money, including any other accounts.');
+  }else if(planned>Math.max(0,balance-(prior&&!v.carry?carry:0)))throw Error('Starting budget exceeds the available account money with your carry choice.');
+  const overlapping=periods().some(q=>q.period_id!==draft.id&&type(q.status)!=='draft'&&season.start<=day(q.end_date)&&season.end>=day(q.start_date));
+  if(overlapping)throw Error('That date range overlaps an existing budget period.');
+  const list=[...form.querySelectorAll('[data-fixed-row]')].map(el=>{
+   const get=n=>$('[name="'+n+'"]',el).value, due=dateValue(get('f-due'),'Due date'), cat=get('f-category');
+   if(!category(cat))throw Error('Choose a category for each bill.');
+   return {expense_id:el.dataset.fixedRow,name:clean(get('f-name'),'Bill name'),category_id:cat,amount:toMinor(get('f-amount')),due_date:due,status:'unpaid',period_id:draft.id};
+  });
+  Object.assign(draft,{...season,mode:v.mode,profile:v.profile,available:v.available,salary:v.salary,cash:v.cash??draft.cash,bank:v.bank??draft.bank,carry:!!v.carry,fixed:list});
+  return {draft,prior,originalActive:previous,onboarding,planned,salary,cashBalance,bankBalance,list};
+ },setupReview);
+ form.elements.mode.addEventListener('change',()=>setupDates(form));
+ form.elements.start.addEventListener('change',()=>setupDates(form));
+ form.elements.carry?.addEventListener('change',()=>{
+  let current;
+  try{current=toMinor(form.elements.available.value,true)}catch{return}
+  form.elements.available.value=asInput(form.elements.carry.checked?Math.min(Math.max(0,balance),current+carry):Math.max(0,current-carry));
+ });
+ for(const bill of draft.fixed)addSetupFixed(bill);
+}
+function setupDates(form){
+ const d=form.elements.start.value;
+ if(form.elements.mode.value!=='month'||!dateOK(d))return;
+ const start=d.slice(0,7)+'-01', month=new Date(dayTime(start));
+ month.setUTCMonth(month.getUTCMonth()+1);
+ form.elements.start.value=start;
+ form.elements.end.value=shift(month.toISOString().slice(0,10),-1);
+}
+function addSetupFixed(f={}){
+ const box=$('#setup-fixed');
+ if(!box)return;
+ const id=f.expense_id||uid();
+ box.insertAdjacentHTML('beforeend',`<div class="card" data-fixed-row="${esc(id)}"><div class="row between"><h3>Fixed expense</h3>${iconBtn('Remove bill','setup-remove-fixed','trash')}</div>${nameField('f-name','Bill name',f.name)}<div class="grid2">${moneyField('f-amount','Amount',f.amount!=null?asInput(amount(f)):'')}${dateField('f-due','Due',f.due_date||localDay())}</div>${categoryField('f-category',f.category_id)}</div>`);
+}
+function setupReview(review){
+ const {draft,prior,originalActive,onboarding,planned,salary,cashBalance,bankBalance,list}=review;
+ const cats=rows('Categories'), weights=suggestedWeights(draft.profile);
+ const historicalReserve=sum(rows('FixedExpenses').filter(f=>unpaid(f)&&f.period_id!==draft.id&&day(f.due_date)<=draft.end),amount);
+ const reserved=historicalReserve+sum(list,amount);
+ const flexible=Math.max(0,planned-reserved);
+ const allocations=apportion(flexible,weights,10000);
+ const body=`<p>${dateLabel(draft.start)} – ${dateLabel(draft.end)} · ${esc(draft.profile)}</p>
+ <div class="notice">Starting budget ${cash(planned)} · Fixed obligations ${cash(reserved)} · Flexible budget ${cash(flexible)}.${salary?' Expected salary '+cash(salary)+' stays outside this budget until recorded.':''}</div>
+ ${reserved>planned?`<div class="notice warning">Fixed expenses exceed the proposed budget by ${cash(reserved-planned)}. Flexible allocations will be zero.</div>`:''}
+ <div>${cats.map((c,i)=>`<div class="entry"><span class="glyph">${icon(catIcon(c),15)}</span><div class="grow">${esc(c.name)} · ${pctLabel(weights[i]/100)}</div><span class="amount">${cash(allocations[i])}</span></div>`).join('')}</div>
+ <small>These percentages are starting suggestions. You can adjust them in Budget Planner after confirming.</small>
+ <div>${btn('Back to setup','setup','edit')}</div>`;
+ formModal('Review your recommended budget',body,'Confirm budget',async()=>{
+  await commit(()=>{
+   const q=find('Periods',draft.id);
+   if(q&&type(q.status)==='active'){
+    if(day(q.start_date)!==draft.start||day(q.end_date)!==draft.end||amt(q.opening_balance)!==planned)throw Error('An active period with different settings was saved. Refresh to review.');
+    return [];
+   }
+   const conflicting=periods().filter(p=>p.period_id!==draft.id&&type(p.status)!=='draft'&&draft.start<=day(p.end_date)&&draft.end>=day(p.start_date));
+   if(conflicting.length||active()&&active().period_id!==originalActive?.period_id)throw Error('Your periods changed. Refresh and review the new dates.');
+   if(onboarding&&(rows('Transactions').length||rows('Transfers').length))throw Error('Transactions were recorded while you were setting up. Refresh and start the period again.');
+   if(!onboarding){
+    const balance=summary(active()).balance;
+    const previous=prior&&find('Periods',prior.period_id);
+    const limit=Math.max(0,balance-(previous&&!draft.carry?availableCarry(previous,balance):0));
+    if(planned>limit)throw Error('The account balance changed. Go back and review the starting budget.');
+   }
+   if(cats.length!==rows('Categories').length||cats.some((c,i)=>c.category_id!==rows('Categories')[i]?.category_id))throw Error('Your categories changed. Go back and review the allocations again.');
+   const nowReserved=sum(rows('FixedExpenses').filter(f=>unpaid(f)&&f.period_id!==draft.id&&day(f.due_date)<=draft.end),amount);
+   if(nowReserved!==historicalReserve)throw Error('Your outstanding bills changed. Go back and review the allocations again.');
+   const oldActive=originalActive&&find('Periods',originalActive.period_id);
+   const period={period_id:draft.id,start_date:draft.start,end_date:draft.end,opening_balance:planned,status:'draft'};
+   const ops=[q?changed('Periods','update',draft.id,{start_date:draft.start,end_date:draft.end,opening_balance:planned}):changed('Periods','add',draft.id,period)];
+   if(onboarding){
+    for(const [id,opening,name,type] of [[draft.cashId,cashBalance,'Cash','cash'],[draft.bankId,bankBalance,'Bank Account','bank']]){
+     const row=account(id);
+     ops.push(row?changed('Accounts','update',id,{opening_balance:opening}):changed('Accounts','add',id,{account_id:id,opening_balance:opening,name,type}));
+    }
+   }
+   const billIds=new Set(list.map(f=>f.expense_id));
+   for(const f of fixedOf(period))if(!billIds.has(f.expense_id)&&unpaid(f))ops.push(changed('FixedExpenses','delete',f.expense_id));
+   for(const f of list){
+    const existing=find('FixedExpenses',f.expense_id);
+    if(existing)verifyRefs({categoryId:f.category_id});
+    const {expense_id,...fields}=f;
+    ops.push(existing?changed('FixedExpenses','update',expense_id,fields):changed('FixedExpenses','add',expense_id,f));
+   }
+   ops.push(...budgetOps(period,cats,weights,allocations));
+   if(oldActive&&type(oldActive.status)==='active')ops.push(changed('Periods','update',oldActive.period_id,{status:'completed'}));
+   ops.push(changed('Periods','update',draft.id,{status:'active'}));
+   return ops;
+  });
+  state.planner=null;state.setupDraft=null;
+ },()=>{saveNotice('Budget period approved');navigate('Dashboard')});
+}
+function plannerSave(){
+ const p=active();
+ if(!p||!state.planner)return;
+ for(const el of document.querySelectorAll('#planner-rows input'))if(!el.reportValidity())return;
+ const {weights,allocations}=getDraft(p);
+ const total=sum(weights,x=>x), used=sum(allocations,x=>x), cap=planCap(p);
+ if(!weights.length){toast('Add at least one category to approve a budget.',true);return}
+ if(total>10000||used>cap){toast('Reduce allocations to 100% or less of the flexible budget.',true);return}
+ if(total===10000&&used!==cap){toast('Use Normalize to allocate the exact flexible budget, or enter amounts that add up to it.',true);return}
+ const cats=rows('Categories').slice();
+ confirmModal('Approve these allocations?',`${cash(used)} will be allocated across ${cats.length} categories. This changes the spending plan only.`,'Approve',async()=>{
+  await commit(()=>{
+   const current=active();
+   if(current?.period_id!==p.period_id||planCap(current)!==cap)throw Error('Your period or available budget changed. Refresh and review your draft.');
+   if(cats.length!==rows('Categories').length||cats.some((c,i)=>c.category_id!==rows('Categories')[i]?.category_id))throw Error('Your categories changed. Refresh and review your draft.');
+   return budgetOps(current,cats,weights,allocations);
+  });
+  state.planner=null;
+ },()=>saveNotice('Budget approved'));
+}
+function reviewRedistribution(){
+ const p=active(), r=redistribution(p);
+ if(!r)return;
+ const cats=catSnapshot(p), expected=cats.map(x=>x.allocated);
+ const from=r.donor.c.category_id,to=r.receiver.c.category_id;
+ const amounts=cats.map(x=>x.allocated+(x.c.category_id===from?-r.n:x.c.category_id===to?r.n:0));
+ const cap=planCap(p), used=sum(amounts,x=>x);
+ if(used>cap){toast('Review the overallocated plan in Budget Planner before moving funds.',true);return}
+ const weights=cap?apportion(Number(BigInt(used)*10000n/BigInt(cap)),amounts):amounts.map(()=>0);
+ confirmModal('Redistribute category budget?',`Move ${cash(r.n)} from ${r.donor.c.name} to ${r.receiver.c.name}. The amount in your accounts stays the same.`,'Approve redistribution',async()=>{
+  await commit(()=>{
+   const current=active(), now=catSnapshot(current), donor=now.find(x=>x.c.category_id===from);
+   if(current?.period_id!==p.period_id||planCap(current)!==cap||now.length!==expected.length||now.some((x,i)=>x.c.category_id!==cats[i].c.category_id||![expected[i],amounts[i]].includes(x.allocated))||!donor||donor.allocated===r.donor.allocated&&donor.left<r.n)throw Error('The budget or spending changed. Refresh and review redistribution again.');
+   return budgetOps(current,cats.map(x=>x.c),weights,amounts);
+  });
+  state.planner=null;
+ },()=>saveNotice('Budget redistributed'));
+}
+function dataHelp(){
+ paintModal('Data and compatibility',`<div class="stack">
+ <p>Open index.html in a modern browser with internet access. Google Sheets stores financial records. This browser may remember your light or dark theme. Your username, current spending profile selection, and unsaved drafts last for this session.</p>
+ <p>The public endpoint uses usernames to select profiles. Anyone who knows the endpoint and username can read or edit the records. Use test or non-sensitive data.</p>
+ <p>The deployed update action accepts complete writable rows. MoneyTrack fetches your profile before applying an edit and sends the current row with your changes. Use one editing session per profile to reduce overlapping changes.</p>
+ <p>Budget approval, rollover, and fixed payments can use several separate sheet writes. If a request fails, keep the form open and select Retry. MoneyTrack uses the existing record IDs to check which writes succeeded. Fixed payments recorded here use a stable transaction ID, so an existing payment is counted once even if its status update needs a retry.</p>
+ <p>Daily allowance includes today and reserves all unpaid obligations. Period allocations reserve their own bills and overdue or upcoming bills due by the period end. Forecasts use your recorded flexible spending.</p>
+ <div class="modal-actions">${btn('Done','close')}</div></div>`);
+}
+function exportCsv(list){
+ const csvCell=(x,exc=false)=>{
+  let v=String(x??'');
+  if(!exc&&/^[\s\u0000-\u001f]*[=+\-@\t\r\n]/.test(v))v="'"+v;
+  return '"'+v.replaceAll('"','""')+'"';
+ };
+ const source=[['Date','Type','Name','Amount','Currency','Category','Account','Notes','Budget period'],...list.map(t=>[day(t.date),t.type,t.name,asInput(amount(t)),currency(),category(t.category_id)?.name,account(t.account_id)?.name,t.notes,t.period_id])];
+ const csv=source.map(r=>r.map((v,i)=>csvCell(v,i===3)).join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='moneytrack-transactions-'+localDay()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ toast('CSV exported.');
+}
+function switchUser(){
+ if(state.busy){toast('Wait for synchronization to finish before switching users.',true);return}
+ if(dialog.open)dialog.close();
+ Object.assign(state,{name:'',user:null,data:null,epoch:state.epoch+1,page:'Dashboard',busy:false,hide:false,defaultProfile:'Balanced',planner:null,setupDraft:null,filters:{},analytics:{}});
+ app.innerHTML=welcome();health();$('#welcome-form input').focus();
+}
+function flipTheme(){
+ theme=theme==='dark'?'light':'dark';
+ document.documentElement.dataset.theme=theme;
+ try{localStorage.setItem('moneytrack-theme',theme)}catch{}
+ if(state.user){render();$('[data-action=theme]')?.focus()}else{$('.mode').innerHTML=themeButton();$('.mode button').focus()}
+}
+function chartDetails(mark){
+ const caption=$('.chart-output',mark.closest('.chart'));
+ if(caption)caption.textContent=mark.dataset.mark;
+}
+app.addEventListener('submit',async e=>{
+ const form=e.target;
+ e.preventDefault();
+ if(form.id==='welcome-form'){
+  if(state.busy)return;
+  let username;
+  const error=$('#welcome-error'), loading=$('#welcome-loading'), submit=$('button[type=submit]',form);
+  try{
+   username=clean(form.elements.username.value,'Username',64);
+  }catch(e){error.textContent=e.message;error.hidden=false;return}
+  state.busy=true;++state.readNumber;error.hidden=true;loading.hidden=false;submit.disabled=true;submit.textContent='Opening profile…';setStatus('Connecting');
+  try{
+   const result=await read('login',{},username);
+   accept(result.data,result.user);
+   state.name=String(result.user.username||username);state.epoch++;setStatus('Connected');render();
+   if(!active())setup();
+  }catch(e){setStatus('Connection lost');error.textContent=e.message;error.hidden=false}
+  finally{state.busy=false;loading.hidden=true;submit.disabled=false;submit.textContent='Continue'}
+ }else if(form.id==='transactions-filters'||form.id==='analytics-filters'){
+  const v=Object.fromEntries(new FormData(form));
+  if(v.from&&v.to&&v.from>v.to){toast('The end of a date filter must come after its start.',true);return}
+  if(form.id==='analytics-filters')state.analytics=v;else state.filters=v;
+  render();
+ }
+});
+app.addEventListener('input',e=>{
+ if(e.target.matches('#planner-rows input'))plannerInput(e.target);
+});
+app.addEventListener('change',e=>{
+ if(e.target.id==='plan-profile'){setPlan(suggestedWeights(e.target.value),e.target.value);render()}
+ if(e.target.id==='default-profile'){state.defaultProfile=e.target.value;toast('Spending profile updated for this session.')}
+});
+document.addEventListener('click',e=>{
+ const mark=e.target.closest('[data-mark]');
+ if(mark){chartDetails(mark);return}
+ const el=e.target.closest('button[data-action]');
+ if(!el)return;
+ const op=el.dataset.action,id=el.dataset.id;
+ if(state.busy&&!['theme','hide','collapse'].includes(op)){toast('Wait for the current Google Sheets request.',true);return}
+ const actions={
+  theme:flipTheme,collapse:()=>{state.collapsed=!state.collapsed;render()},hide:()=>{state.hide=!state.hide;render()},
+  switch:switchUser,page:()=>navigate(el.dataset.page),close:()=>dialog.close(),health:()=>health(true),refresh:syncRefresh,
+  setup,'setup-add-fixed':()=>addSetupFixed(),'setup-remove-fixed':()=>el.closest('[data-fixed-row]')?.remove(),
+  expense:()=>txDialog('expense'),income:()=>txDialog('income'),transfer:transferDialog,
+  'tx-details':()=>txDetails(find('Transactions',id)),
+  'tx-edit':()=>{const t=find('Transactions',id);if(t&&!fixedForTxn(t))txDialog(type(t.type),t)},
+  'tx-delete':()=>{
+   const t=find('Transactions',id);
+   if(t&&!fixedForTxn(t))confirmModal('Delete transaction?',`Remove ${t.name} from Google Sheets? Its effect on balances and reports will be removed.`,'Delete',async()=>commit([changed('Transactions','delete',id)]),()=>saveNotice('Transaction deleted'));
+  },
+  'account-add':()=>accountDialog(),'account-edit':()=>accountDialog(find('Accounts',id)),
+  'category-add':()=>categoryDialog(),'category-edit':()=>categoryDialog(find('Categories',id)),
+  'fixed-add':()=>fixedDialog(),'fixed-edit':()=>fixedDialog(find('FixedExpenses',id)),'fixed-details':()=>fixedDetails(find('FixedExpenses',id)),
+  'fixed-pay':()=>fixedPayment(find('FixedExpenses',id)),
+  'fixed-reconcile':()=>{
+   const f=find('FixedExpenses',id);
+   if(f&&linked(f))confirmModal('Sync paid status?',`The linked payment for ${f.name} already exists in Google Sheets.`,'Sync status',()=>commit(()=>{
+    if(!linked(f))throw Error('The payment record has changed. Refresh the database to review it.');
+    return [changed('FixedExpenses','update',id,{status:'paid'})];
+   }),()=>saveNotice('Paid status synchronized'));
+  },
+  'data-help':dataHelp,
+  'fixed-reverse':()=>{const f=find('FixedExpenses',id);if(f)reversePayment(f)},
+  'fixed-delete':()=>{
+   const f=find('FixedExpenses',id);
+   if(f&&unpaid(f))confirmModal('Delete fixed expense?',`Remove ${f.name} from your unpaid obligations?`,'Delete',()=>commit(()=>{
+    const fresh=find('FixedExpenses',id);
+    if(fresh&&!unpaid(fresh))throw Error('The bill has already been paid.');
+    return [changed('FixedExpenses','delete',id)];
+   }),()=>saveNotice('Fixed expense deleted'));
+  },
+  'period-details':()=>periodDetails(find('Periods',id)),
+  'clear-filters':()=>{if(el.dataset.kind==='analytics')state.analytics={};else state.filters={};render()},
+  csv:()=>exportCsv(el.dataset.kind==='filtered'?transactionList():[...rows('Transactions')].sort((a,b)=>day(b.date).localeCompare(day(a.date)))),
+  'plan-save':plannerSave,redistribute:reviewRedistribution,
+  'plan-reset':()=>{setPlan(suggestedWeights(state.defaultProfile),state.defaultProfile);render();toast('Starting percentages restored to the draft.')},
+  'plan-normalize':()=>{setPlan(normalize(state.planner.weights));render();toast('Draft percentages normalized to 100%.')},
+  'plan-recommend':()=>{
+   const p=active(), r=adapt(p);setPlan(r?.weights||suggestedWeights(state.defaultProfile),r?'Custom':state.defaultProfile);render();
+   toast('Recommendations added to the draft for your review.');
+  }
+ };
+ try{actions[op]?.()}catch(e){toast(e.message,true)}
+});
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-mark]')){e.preventDefault();chartDetails(e.target)}
+});
+dialog.addEventListener('cancel',e=>{if(state.busy)e.preventDefault()});
+window.addEventListener('offline',()=>{++state.readNumber;setStatus('Connection lost')});
+window.addEventListener('online',()=>health());
+render();health();
+</script>
+</body>
+</html>
